@@ -828,13 +828,269 @@ window.addEventListener('DOMContentLoaded', () => {
     runBacktest();
     drawChart();
 
-    setInterval(liveTick, 1500);
-    setInterval(renderOptionChain, 4000);
+    setInterval(() => {
+  const ist = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Kolkata" }));
+  const m = ist.getHours() * 60 + ist.getMinutes();
+  if (ist.getDay() >= 1 && ist.getDay() <= 5 && m >= 555 && m <= 945) liveTick();
+}, 1500);
+    
   } catch (err) {
     console.error('Init Error:', err);
   }
 });
 </script>
+  <!-- === ALPHAFLOW REAL YAHOO FINANCE ENGINE (LIVE + TODAY + 1-WEEK) === -->
+<section id="af-yahoo-engine" style="max-width:980px;margin:24px auto;padding:18px;background:#0b1220;color:#e2e8f0;border:1px solid #1e293b;border-radius:14px;font-family:system-ui,-apple-system,sans-serif;">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+    <div>
+      <h2 style="margin:0;font-size:18px;color:#38bdf8;">Yahoo Finance Live & 1-Week Signal Engine</h2>
+      <div id="af-yf-spot" style="font-size:13px;color:#94a3b8;margin-top:4px;">Loading real market data...</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <span id="af-yf-badge" style="padding:5px 12px;border-radius:20px;font-size:12px;font-weight:700;background:#1e293b;color:#cbd5e1;">Checking...</span>
+      <button onclick="afLoadYahoo(true)" style="padding:6px 12px;border:none;border-radius:8px;background:#0284c7;color:#fff;font-weight:600;cursor:pointer;font-size:12px;">Refresh</button>
+    </div>
+  </div>
+
+  <!-- Index Tabs -->
+  <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;">
+    <button onclick="afSelectIdx('NIFTY')" id="yf-btn-NIFTY" style="padding:8px 14px;border:none;border-radius:8px;cursor:pointer;font-weight:700;background:#0284c7;color:#fff;">NIFTY 50</button>
+    <button onclick="afSelectIdx('BANKNIFTY')" id="yf-btn-BANKNIFTY" style="padding:8px 14px;border:none;border-radius:8px;cursor:pointer;font-weight:700;background:#1e293b;color:#cbd5e1;">BANK NIFTY</button>
+    <button onclick="afSelectIdx('SENSEX')" id="yf-btn-SENSEX" style="padding:8px 14px;border:none;border-radius:8px;cursor:pointer;font-weight:700;background:#1e293b;color:#cbd5e1;">SENSEX</button>
+  </div>
+
+  <!-- View Mode Tabs: Today / 1-Week -->
+  <div style="display:flex;gap:8px;margin-bottom:14px;">
+    <button onclick="afSetView('TODAY')" id="yf-view-TODAY" style="padding:6px 12px;border:1px solid #38bdf8;border-radius:6px;background:#0f172a;color:#38bdf8;font-size:12px;font-weight:700;cursor:pointer;">Aaj + Live Signals (9:15–3:45)</button>
+    <button onclick="afSetView('WEEK')" id="yf-view-WEEK" style="padding:6px 12px;border:1px solid #334155;border-radius:6px;background:#0f172a;color:#94a3b8;font-size:12px;font-weight:700;cursor:pointer;">Pichla 1 Week Data</button>
+  </div>
+
+  <!-- Realistic Performance Summary -->
+  <div id="af-yf-stats" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:16px;"></div>
+
+  <!-- Signals Table -->
+  <div style="overflow-x:auto;">
+    <table style="width:100%;border-collapse:collapse;font-size:13px;text-align:left;">
+      <thead>
+        <tr style="border-bottom:1px solid #334155;color:#94a3b8;">
+          <th style="padding:8px;">Date & Time (IST)</th>
+          <th style="padding:8px;">Strike (ATM)</th>
+          <th style="padding:8px;">Signal</th>
+          <th style="padding:8px;">Spot Entry</th>
+          <th style="padding:8px;">Realistic SL / TP</th>
+          <th style="padding:8px;">Result</th>
+        </tr>
+      </thead>
+      <tbody id="af-yf-tbody">
+        <tr><td colspan="6" style="padding:14px;text-align:center;color:#94a3b8;">Yahoo Finance se data load ho raha hai...</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div style="margin-top:10px;font-size:11px;color:#64748b;">
+    *Signals asli Yahoo Finance 15m candle data (EMA 20 + Breakout) par auto-calculate hote hain. Market hours (9:15 AM – 3:45 PM IST) mein har 60 sec mein auto-update hota hai.
+  </div>
+</section>
+
+<script>
+(function() {
+  const CONFIG = {
+    NIFTY:     { symbol: "^NSEI",    step: 50,  slSpot: 25, tpSpot: 65,  optSl: 12, optTp: 32 },
+    BANKNIFTY: { symbol: "^NSEBANK", step: 100, slSpot: 60, tpSpot: 150, optSl: 30, optTp: 75 },
+    SENSEX:    { symbol: "^BSESN",   step: 100, slSpot: 80, tpSpot: 200, optSl: 40, optTp: 100 }
+  };
+
+  let activeIdx = "NIFTY";
+  let activeView = "TODAY";
+  let cachedSignals = { TODAY: [], WEEK: [], spot: 0, prevClose: 0 };
+
+  function getIST() {
+    return new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Kolkata" }));
+  }
+
+  function isMarketOpen() {
+    const ist = getIST();
+    const d = ist.getDay();
+    const m = ist.getHours() * 60 + ist.getMinutes();
+    return (d >= 1 && d <= 5) && (m >= 555 && m <= 945); // 9:15 AM to 3:45 PM IST
+  }
+
+  function formatIST(unixSec) {
+    const dt = new Date(unixSec * 1000);
+    return dt.toLocaleString("en-IN", {
+      timeZone: "Asia/Kolkata", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", hour12: false
+    });
+  }
+
+  function getDateKeyIST(unixSec) {
+    return new Date(unixSec * 1000).toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+  }
+
+  async function fetchYahooChart(symbol) {
+    const targetUrl = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=5d&interval=15m`;
+    const proxies = [
+      `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`,
+      `https://corsproxy.io/?${encodeURIComponent(targetUrl)}`
+    ];
+    for (const url of proxies) {
+      try {
+        const res = await fetch(url);
+        if (!res.ok) continue;
+        const json = await res.json();
+        if (json?.chart?.result?.[0]) return json.chart.result[0];
+      } catch (e) {}
+    }
+    throw new Error("Proxy busy");
+  }
+
+  function calcEMA(values, period) {
+    const k = 2 / (period + 1);
+    let ema = [values[0]];
+    for (let i = 1; i < values.length; i++) {
+      ema.push(values[i] * k + ema[i - 1] * (1 - k));
+    }
+    return ema;
+  }
+
+  function generateRealisticSignals(result, cfg) {
+    const ts = result.timestamp || [];
+    const q = result.indicators.quote[0];
+    const candles = [];
+    for (let i = 0; i < ts.length; i++) {
+      if (q.close[i] != null && q.high[i] != null && q.low[i] != null) {
+        candles.push({ t: ts[i], o: q.open[i], h: q.high[i], l: q.low[i], c: q.close[i] });
+      }
+    }
+    if (candles.length < 25) return [];
+
+    const closes = candles.map(x => x.c);
+    const ema20 = calcEMA(closes, 20);
+    const signals = [];
+
+    for (let i = 21; i < candles.length; i++) {
+      const prev = candles[i - 1], curr = candles[i];
+      let side = null;
+
+      // EMA 20 Breakout + Momentum Filter
+      if (prev.c <= ema20[i - 1] && curr.c > ema20[i] && curr.c > prev.h) side = "CALL";
+      else if (prev.c >= ema20[i - 1] && curr.c < ema20[i] && curr.c < prev.l) side = "PUT";
+
+      if (!side) continue;
+
+      const strike = Math.round(curr.c / cfg.step) * cfg.step + (side === "CALL" ? " CE" : " PE");
+      let status = "ACTIVE", pts = 0;
+
+      // Check future candles for realistic SL or TP hit
+      for (let j = i + 1; j < Math.min(i + 10, candles.length); j++) {
+        const f = candles[j];
+        if (side === "CALL") {
+          if (f.l <= curr.c - cfg.slSpot) { status = "SL HIT"; pts = -cfg.optSl; break; }
+          if (f.h >= curr.c + cfg.tpSpot) { status = "TARGET HIT"; pts = +cfg.optTp; break; }
+        } else {
+          if (f.h >= curr.c + cfg.slSpot) { status = "SL HIT"; pts = -cfg.optSl; break; }
+          if (f.l <= curr.c - cfg.tpSpot) { status = "TARGET HIT"; pts = +cfg.optTp; break; }
+        }
+      }
+
+      signals.push({
+        timeStr: formatIST(curr.t),
+        dateKey: getDateKeyIST(curr.t),
+        strike, side,
+        entrySpot: curr.c.toFixed(1),
+        slTp: `-${cfg.optSl} / +${cfg.optTp} pt`,
+        status, pts
+      });
+    }
+    return signals.reverse();
+  }
+
+  function renderTable() {
+    const list = cachedSignals[activeView] || [];
+    const tbody = document.getElementById("af-yf-tbody");
+
+    if (!list.length) {
+      tbody.innerHTML = `<tr><td colspan="6" style="padding:14px;text-align:center;color:#94a3b8;">Is timeframe mein abhi koi breakout signal trigger nahi hua hai.</td></tr>`;
+    } else {
+      tbody.innerHTML = list.map(s => {
+        const col = s.status === "TARGET HIT" ? "#4ade80" : (s.status === "SL HIT" ? "#f87171" : "#fbbf24");
+        return `<tr style="border-bottom:1px solid #1e293b;">
+          <td style="padding:8px;">${s.timeStr}</td>
+          <td style="padding:8px;font-weight:700;">${s.strike}</td>
+          <td style="padding:8px;color:${s.side==='CALL'?'#38bdf8':'#f472b6'};font-weight:700;">${s.side}</td>
+          <td style="padding:8px;">${s.entrySpot}</td>
+          <td style="padding:8px;color:#cbd5e1;">${s.slTp}</td>
+          <td style="padding:8px;font-weight:700;color:${col};">${s.status} ${s.pts!==0?`(${s.pts>0?'+':''}${s.pts} pt)`:''}</td>
+        </tr>`;
+      }).join("");
+    }
+
+    const wins = list.filter(x => x.status === "TARGET HIT").length;
+    const losses = list.filter(x => x.status === "SL HIT").length;
+    const closed = wins + losses;
+    const winRate = closed ? ((wins / closed) * 100).toFixed(1) : "0.0";
+    const netPts = list.reduce((a, b) => a + b.pts, 0);
+
+    document.getElementById("af-yf-stats").innerHTML = `
+      <div style="background:#1e293b;padding:10px;border-radius:8px;"><div style="font-size:11px;color:#94a3b8;">Total Signals (${activeView})</div><div style="font-size:18px;font-weight:700;">${list.length}</div></div>
+      <div style="background:#1e293b;padding:10px;border-radius:8px;"><div style="font-size:11px;color:#94a3b8;">Realistic Win Rate</div><div style="font-size:18px;font-weight:700;color:#38bdf8;">${winRate}%</div></div>
+      <div style="background:#1e293b;padding:10px;border-radius:8px;"><div style="font-size:11px;color:#94a3b8;">Win / Loss</div><div style="font-size:18px;font-weight:700;">${wins}W / ${losses}L</div></div>
+      <div style="background:#1e293b;padding:10px;border-radius:8px;"><div style="font-size:11px;color:#94a3b8;">Net Option Pts</div><div style="font-size:18px;font-weight:700;color:${netPts>=0?'#4ade80':'#f87171'};">${netPts>=0?'+':''}${netPts} pts</div></div>
+    `;
+  }
+
+  window.afLoadYahoo = async function(force) {
+    const badge = document.getElementById("af-yf-badge");
+    const open = isMarketOpen();
+    badge.textContent = open ? "LIVE • 9:15–3:45 IST" : "MARKET CLOSED • LAST DATA";
+    badge.style.background = open ? "#065f46" : "#7f1d1d";
+    badge.style.color = open ? "#6ee7b7" : "#fca5a5";
+
+    if (!open && !force && cachedSignals.WEEK.length > 0) return;
+
+    const cfg = CONFIG[activeIdx];
+    try {
+      const result = await fetchYahooChart(cfg.symbol);
+      const spot = result.meta.regularMarketPrice;
+      const prev = result.meta.chartPreviousClose;
+      const chg = (((spot - prev) / prev) * 100).toFixed(2);
+
+      document.getElementById("af-yf-spot").innerHTML =
+        `<strong style="color:#fff;">${activeIdx}: ${spot.toLocaleString("en-IN")}</strong> (<span style="color:${chg>=0?'#4ade80':'#f87171'};">${chg>=0?'+':''}${chg}%</span>) • Source: Yahoo Finance`;
+
+      const allWeek = generateRealisticSignals(result, cfg);
+      const latestDayKey = allWeek.length ? allWeek[0].dateKey : getDateKeyIST(Date.now() / 1000);
+      cachedSignals.WEEK = allWeek;
+      cachedSignals.TODAY = allWeek.filter(s => s.dateKey === latestDayKey);
+      renderTable();
+    } catch (err) {
+      document.getElementById("af-yf-spot").textContent = "Yahoo Finance proxy busy — Refresh dabayein.";
+    }
+  };
+
+  window.afSelectIdx = function(idx) {
+    activeIdx = idx;
+    ["NIFTY","BANKNIFTY","SENSEX"].forEach(k => {
+      const b = document.getElementById("yf-btn-" + k);
+      b.style.background = k === idx ? "#0284c7" : "#1e293b";
+      b.style.color = k === idx ? "#fff" : "#cbd5e1";
+    });
+    afLoadYahoo(true);
+  };
+
+  window.afSetView = function(v) {
+    activeView = v;
+    ["TODAY","WEEK"].forEach(k => {
+      const b = document.getElementById("yf-view-" + k);
+      b.style.borderColor = k === v ? "#38bdf8" : "#334155";
+      b.style.color = k === v ? "#38bdf8" : "#94a3b8";
+    });
+    renderTable();
+  };
+
+  afLoadYahoo(true);
+  setInterval(() => afLoadYahoo(false), 60000); // Live market mein har 1 min auto-refresh
+})();
+</script>
+  
 </body>
 </html>
 
