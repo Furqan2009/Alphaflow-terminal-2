@@ -1,177 +1,841 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>ALPHAFLOW PRO — Live Footprint, Signals &amp; P&amp;L</title>
-<script src="[suspicious link removed]"></script>
-<style>body{background:#060b14;color:#e2e8f0;font-family:Inter,system-ui,sans-serif}.card{background:#0d1526;border:1px solid #1e293b;border-radius:12px}.no-scrollbar::-webkit-scrollbar{display:none}</style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ALPHAFLOW PRO — NSE Live & Orderflow</title>
+<style>
+  :root {
+    --bg: #070b14;
+    --card: #0f172a;
+    --card2: #131d33;
+    --border: #1e293b;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --green: #10b981;
+    --red: #ef4444;
+    --gold: #f59e0b;
+    --blue: #3b82f6;
+    --cyan: #06b6d4;
+    --purple: #8b5cf6;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); font-size: 13px; line-height: 1.45; overflow-x: hidden; padding-bottom: 40px; }
+  button, select, input { font-family: inherit; outline: none; }
+
+  /* Top Header */
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(7, 11, 20, 0.94); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .brand-wrap { display: flex; align-items: center; gap: 10px; }
+  .menu-btn {
+    background: var(--card2); color: #fff; border: 1px solid var(--border);
+    border-radius: 8px; padding: 6px 10px; font-size: 16px; cursor: pointer;
+  }
+  .brand-title { font-weight: 800; font-size: 14px; letter-spacing: 0.4px; color: #fff; }
+  .brand-sub { font-size: 11px; color: var(--cyan); display: flex; align-items: center; gap: 6px; }
+  .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); display: inline-block; animation: pulse 1.2s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+  /* Slide-Out Menu Drawer */
+  .drawer-backdrop {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 90;
+  }
+  .drawer-backdrop.open { display: block; }
+  .drawer {
+    position: fixed; top: 0; left: -280px; width: 265px; height: 100%;
+    background: #0b1222; border-right: 1px solid var(--border); z-index: 100;
+    transition: left 0.25s ease; padding: 16px; overflow-y: auto;
+  }
+  .drawer.open { left: 0; }
+  .drawer-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 12px; border-bottom: 1px solid var(--border); margin-bottom: 12px; }
+  .drawer-item {
+    display: flex; align-items: center; justify-content: space-between;
+    width: 100%; background: var(--card); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; text-align: left; cursor: pointer; font-weight: 600; font-size: 13px;
+  }
+  .drawer-item:hover { border-color: var(--cyan); color: #fff; }
+
+  /* Container & Nav Tabs */
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 10px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .tab-btn {
+    background: var(--card); color: var(--muted); border: 1px solid var(--border);
+    padding: 6px 11px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .tab-btn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+  /* Cards */
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px; margin-bottom: 12px;
+  }
+  .card-title {
+    font-size: 14px; font-weight: 700; color: #fff;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px;
+  }
+  .badge { font-size: 11px; padding: 2px 7px; border-radius: 6px; font-weight: 700; }
+  .b-green { background: rgba(16,185,129,0.16); color: var(--green); }
+  .b-red { background: rgba(239,68,68,0.16); color: var(--red); }
+  .b-gold { background: rgba(245,158,11,0.16); color: var(--gold); }
+  .b-blue { background: rgba(59,130,246,0.16); color: var(--blue); }
+
+  /* Market Ticker Strip */
+  .ticker-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 8px; margin-bottom: 10px; }
+  .stat-box { background: var(--card2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
+  .stat-lbl { font-size: 11px; color: var(--muted); }
+  .stat-val { font-size: 15px; font-weight: 800; margin-top: 2px; }
+  .up { color: var(--green); }
+  .dn { color: var(--red); }
+
+  /* Chart Controls & Canvas */
+  .ctrl-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; }
+  .chip {
+    background: var(--card2); color: var(--text); border: 1px solid var(--border);
+    padding: 5px 9px; border-radius: 6px; font-size: 12px; cursor: pointer; font-weight: 600;
+  }
+  .chip.active { background: var(--cyan); color: #04101d; border-color: var(--cyan); }
+  .chart-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  .canvas-box {
+    position: relative; width: 100%; height: 390px; background: #060a12;
+    border: 1px solid var(--border); border-radius: 10px; overflow: hidden; touch-action: none;
+  }
+  canvas { width: 100%; height: 100%; display: block; }
+
+  /* Tables */
+  .tbl-wrap { width: 100%; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 580px; }
+  th, td { padding: 8px 7px; text-align: left; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-weight: 600; background: #0b1222; position: sticky; top: 0; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+  .atm-row td { background: rgba(245, 158, 11, 0.12) !important; font-weight: 700; }
+
+  /* Logic & Accordion */
+  .logic-card {
+    background: var(--card2); border: 1px solid var(--border); border-radius: 8px;
+    padding: 9px 11px; margin-bottom: 7px;
+  }
+  .logic-head { display: flex; justify-content: space-between; font-weight: 700; margin-bottom: 4px; color: #fff; }
+  .logic-body { font-size: 12px; color: #cbd5e1; }
+
+  /* Two-Column Grid for DOM / FII / Heatmap */
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; }
+  .dom-row { display: grid; grid-template-columns: 1fr 75px 1fr; gap: 6px; align-items: center; padding: 3px 0; font-size: 12px; }
+  .bar-bg { height: 18px; border-radius: 4px; position: relative; overflow: hidden; background: #0a101f; display: flex; align-items: center; padding: 0 6px; }
+  .bar-fill-b { position: absolute; right: 0; top: 0; bottom: 0; background: rgba(16,185,129,0.28); }
+  .bar-fill-a { position: absolute; left: 0; top: 0; bottom: 0; background: rgba(239,68,68,0.28); }
+  .bar-txt { position: relative; z-index: 2; font-weight: 600; }
+
+  /* Heatmap */
+  .heat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 7px; }
+  .heat-box { border-radius: 8px; padding: 8px; text-align: center; font-weight: 700; border: 1px solid rgba(255,255,255,0.08); }
+  .hidden { display: none !important; }
+  .input-sm { background: #070b14; color: #fff; border: 1px solid var(--border); border-radius: 6px; padding: 5px 8px; width: 100px; font-weight: 700; }
+</style>
 </head>
-<body class="min-h-screen pb-10 text-xs sm:text-sm">
-<header class="sticky top-0 z-40 bg-[#080f1d]/95 backdrop-blur border-b border-slate-800 px-3 py-2.5">
-<div class="max-w-6xl mx-auto flex items-center justify-between gap-2">
-<div class="flex items-center gap-2">
-<button id="menuBtn" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200" aria-label="Toggle Menu">☰</button>
-<span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-<span class="font-bold tracking-wide text-white text-sm sm:text-base">ALPHAFLOW <span class="text-sky-400">PRO</span></span>
-<span class="hidden sm:inline-block px-2 py-0.5 text-[10px] font-semibold rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">NSE LIVE + HISTORY</span>
+<body>
+<!-- Topbar -->
+<div class="topbar">
+  <div class="brand-wrap">
+    <button class="menu-btn" id="openMenuBtn">☰</button>
+    <div>
+      <div class="brand-title">ALPHAFLOW PRO — NSE LIVE</div>
+      <div class="brand-sub"><span class="live-dot"></span> <span id="liveLtp">NIFTY 25,685.40 (+0.62%)</span> • <span id="istClock">--:--:-- IST</span></div>
+    </div>
+  </div>
+  <span class="badge b-green" id="biasPill">BULLISH</span>
 </div>
-<div class="flex items-center gap-2">
-<span id="capBadge" class="px-2 py-1 rounded bg-purple-500/15 text-purple-300 border border-purple-500/30 text-[11px] font-medium">Cap: ₹3,000 OTM</span>
-<span id="clockEl" class="px-2 py-1 rounded bg-slate-900 border border-slate-700 text-slate-300 font-mono text-[11px]">--:--:-- IST</span>
+
+<!-- Slide-out Menu Card -->
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+<div class="drawer" id="menuDrawer">
+  <div class="drawer-head">
+    <strong>📌 Menu Card</strong>
+    <button class="chip" id="closeMenuBtn">✕</button>
+  </div>
+  <button class="drawer-item" onclick="switchTab('all', true)"><span>🏠 Full Dashboard</span><span>→</span></button>
+  <button class="drawer-item" onclick="switchTab('chart', true)"><span>🕯️ Live Chart & Footprint</span><span>→</span></button>
+  <button class="drawer-item" onclick="switchTab('signals', true)"><span>🎯 8 Signals & Logic</span><span>→</span></button>
+  <button class="drawer-item" onclick="switchTab('chain', true)"><span>⛓️ Option Chain & Bulk</span><span>→</span></button>
+  <button class="drawer-item" onclick="switchTab('flow', true)"><span>📊 DOM, FII/DII & Heatmap</span><span>→</span></button>
+  <button class="drawer-item" onclick="switchTab('backtest', true)"><span>⚡ Backtest & Leaderboard</span><span>→</span></button>
+  <div class="stat-box" style="margin-top:12px;">
+    <div class="stat-lbl">Active Strategy Mode</div>
+    <div class="stat-val up" style="font-size:13px;">Gamma Blast Pro (3-4pt SL)</div>
+    <div class="stat-lbl" style="margin-top:4px;">Target Range: 25 to 500 Pts</div>
+  </div>
 </div>
+
+<div class="wrap">
+  <!-- Navigation Tabs -->
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="all" onclick="switchTab('all')">All Dashboard</button>
+    <button class="tab-btn" data-tab="chart" onclick="switchTab('chart')">Chart & Footprint</button>
+    <button class="tab-btn" data-tab="signals" onclick="switchTab('signals')">8 Signals & Logic</button>
+    <button class="tab-btn" data-tab="chain" onclick="switchTab('chain')">Option Chain & Bulk</button>
+    <button class="tab-btn" data-tab="flow" onclick="switchTab('flow')">DOM / FII / Heatmap</button>
+    <button class="tab-btn" data-tab="backtest" onclick="switchTab('backtest')">Backtest & Leaderboard</button>
+  </div>
+
+  <!-- Market Bias & Live KPIs -->
+  <div class="card sec-all sec-chart">
+    <div class="ticker-grid">
+      <div class="stat-box"><div class="stat-lbl">NIFTY 50 Spot</div><div class="stat-val up" id="kpiSpot">25,685.40</div></div>
+      <div class="stat-box"><div class="stat-lbl">VWAP / Day Range</div><div class="stat-val" id="kpiVwap">25,618</div><div class="stat-lbl">25,510 – 25,815</div></div>
+      <div class="stat-box"><div class="stat-lbl">India VIX</div><div class="stat-val dn">13.42 (-2.1%)</div></div>
+      <div class="stat-box"><div class="stat-lbl">PCR / Sentiment</div><div class="stat-val up" id="kpiPcr">1.18 Bullish</div></div>
+    </div>
+    <div style="font-size:12px; color:#cbd5e1;">
+      Subah gap-up ke baad 25,815 par profit booking aayi, lekin 25,600–25,620 demand zone par strong DII buying (+₹2,415 Cr) aur 1.18 PCR ne support diya hai. NIFTY VWAP ke upar hold kar raha hai — OTM Gamma scalps active hain.
+    </div>
+  </div>
+
+  <!-- Live Chart + Footprint + Delta -->
+  <div class="card sec-all sec-chart">
+    <div class="card-title">
+      <span id="chartHeading">🕯️ NIFTY 50 — 15m (Standard Candles)</span>
+      <span class="badge b-gold" id="zoomLabel">Zoom: 100%</span>
+    </div>
+    <div class="ctrl-row" id="tfBtns">
+      <button class="chip" onclick="setTF('1m', this)">1m</button>
+      <button class="chip" onclick="setTF('3m', this)">3m</button>
+      <button class="chip" onclick="setTF('5m', this)">5m</button>
+      <button class="chip active" onclick="setTF('15m', this)">15m</button>
+      <button class="chip" onclick="setTF('30m', this)">30m</button>
+      <button class="chip" onclick="setTF('1H', this)">1H</button>
+    </div>
+    <div class="ctrl-row">
+      <select class="chip" id="candleTypeSel" onchange="setCandleType(this.value)">
+        <option value="standard">Standard Candles</option>
+        <option value="heikin">Heikin Ashi</option>
+        <option value="hollow">Hollow Candles</option>
+        <option value="ohlc">OHLC Bars</option>
+        <option value="area">Area Line</option>
+      </select>
+      <button class="chip active" id="fpToggleBtn" onclick="toggleFootprint()">Footprint: ON</button>
+      <button class="chip active" id="emaToggleBtn" onclick="toggleEMA()">EMA 20: ON</button>
+      <button class="chip" onclick="zoomChart(1.25)">＋ Zoom In</button>
+      <button class="chip" onclick="zoomChart(0.8)">－ Zoom Out</button>
+      <button class="chip" onclick="resetPan()">↺ Reset</button>
+    </div>
+    <div class="chart-meta">
+      <span>Drag Left/Right for History • Zoom In (+) for Bid × Ask Footprint</span>
+      <span>Last Delta: <strong id="metaDelta" class="up">+420</strong> | POC: <strong id="metaPoc" style="color:var(--gold)">25672.5</strong></span>
+    </div>
+    <div class="canvas-box">
+      <canvas id="marketCanvas"></canvas>
+    </div>
+  </div>
+
+  <!-- 8 Daily High R:R Signals & Complete Logic -->
+  <div class="card sec-all sec-signals">
+    <div class="card-title">
+      <span>🎯 Today's 8 NIFTY 50 OTM Signals (3-4 Pt SL | 25–500 Pt Tgt)</span>
+      <span class="badge b-green" id="totalPnlBadge">Net P&L: ₹0</span>
+    </div>
+    <div class="ctrl-row" style="margin-bottom:10px;">
+      <label for="budgetInput" style="color:var(--muted);">Budget ₹:</label>
+      <input type="number" id="budgetInput" class="input-sm" value="3000" min="500" step="500" oninput="renderSignals()">
+      <span class="badge b-blue">Lot Size: 75 (NIFTY)</span>
+      <span class="badge b-gold">Max SL: ₹3–4/pt</span>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th># / Strike</th><th>Status</th><th>Entry → Exit</th><th>SL / Tgt (Pts)</th><th>Qty (Cost)</th><th>Trade P&L</th><th>R:R</th></tr>
+        </thead>
+        <tbody id="signalsTbody"></tbody>
+      </table>
+    </div>
+    <div style="margin-top:12px;">
+      <div class="card-title" style="margin-bottom:8px;">📖 Har Trade Ke Peeche Ka Complete Logic (All 8 Signals)</div>
+      <div id="logicContainer"></div>
+    </div>
+  </div>
+
+  <!-- Live Option Chain & Bulk / Institutional Orders -->
+  <div class="card sec-all sec-chain">
+    <div class="card-title">
+      <span>⛓️ Live NIFTY 50 Option Chain (Weekly Expiry)</span>
+      <span class="badge b-gold" id="maxPainBadge">Max Pain: 25,650</span>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>CE OI (L)</th><th>CE Chg OI</th><th>CE LTP</th><th>STRIKE</th><th>PE LTP</th><th>PE Chg OI</th><th>PE OI (L)</th></tr>
+        </thead>
+        <tbody id="optionChainTbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card sec-all sec-chain">
+    <div class="card-title">
+      <span>🐋 Bade Institutional Orders & Bulk Deals Tracker</span>
+      <span class="badge b-blue">Live Tape</span>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>Time</th><th>Instrument / Strike</th><th>Side</th><th>Type</th><th>Price</th><th>Qty</th><th>Value (Cr)</th></tr>
+        </thead>
+        <tbody id="bulkOrdersTbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- DOM, FII/DII & Heatmap -->
+  <div class="grid-2 sec-all sec-flow">
+    <div class="card">
+      <div class="card-title"><span>📊 Live Order Book (10-Level DOM)</span><span class="badge b-green">Imbalance: +64% Bid</span></div>
+      <div id="domContainer"></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>🏛️ FII / DII Cash Flow & Active OTM</span><span class="badge b-green">PCR 1.18</span></div>
+      <div class="ticker-grid">
+        <div class="stat-box"><div class="stat-lbl">FII Cash</div><div class="stat-val dn">-₹1,842.60 Cr</div></div>
+        <div class="stat-box"><div class="stat-lbl">DII Cash</div><div class="stat-val up">+₹2,415.15 Cr</div></div>
+        <div class="stat-box"><div class="stat-lbl">Active Setup</div><div class="stat-val up">25750 CE</div></div>
+        <div class="stat-box"><div class="stat-lbl">LTP / Target</div><div class="stat-val" style="color:var(--gold)">₹35 → ₹120</div></div>
+      </div>
+      <div class="card-title" style="margin-top:10px;"><span>🔥 High-Volume F&O Heatmap</span></div>
+      <div class="heat-grid" id="heatmapGrid"></div>
+    </div>
+  </div>
+
+  <!-- Backtest Engine & Leaderboard -->
+  <div class="grid-2 sec-all sec-backtest">
+    <div class="card">
+      <div class="card-title"><span>⚡ Gamma Blast Pro Backtest Engine</span></div>
+      <div class="ctrl-row">
+        <select class="chip" id="btStrategy">
+          <option value="gamma">Gamma Blast Pro (3.5pt SL / +25–200 Tgt)</option>
+          <option value="delta">Delta Absorption Scalp (3pt SL / +30–120 Tgt)</option>
+        </select>
+        <button class="chip active" onclick="runBacktest()">⚡ Run Backtest</button>
+        <button class="chip" onclick="clearBacktest()">Clear</button>
+      </div>
+      <div class="ticker-grid">
+        <div class="stat-box"><div class="stat-lbl">Trades</div><div class="stat-val" id="btTrades">0</div></div>
+        <div class="stat-box"><div class="stat-lbl">Win %</div><div class="stat-val up" id="btWin">0%</div></div>
+        <div class="stat-box"><div class="stat-lbl">Net P&L</div><div class="stat-val up" id="btPnl">₹0</div></div>
+        <div class="stat-box"><div class="stat-lbl">Profit Factor</div><div class="stat-val" id="btPf">0.00</div></div>
+      </div>
+      <div class="tbl-wrap">
+        <table style="min-width:420px;">
+          <thead><tr><th>#</th><th>Time</th><th>Side</th><th>Entry → Exit</th><th>Pts</th><th>Result</th><th>P&L (₹)</th></tr></thead>
+          <tbody id="btTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>🏆 Top Traders Leaderboard (Live)</span><span class="badge b-gold">Today</span></div>
+      <div class="tbl-wrap">
+        <table style="min-width:360px;">
+          <thead><tr><th>Rank</th><th>Trader</th><th>Accuracy</th><th>Best Trade</th><th>Net P&L</th></tr></thead>
+          <tbody id="leaderboardTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
 </div>
-<nav id="navMenu" class="hidden max-w-6xl mx-auto mt-2 pt-2 border-t border-slate-800 flex flex-wrap gap-1.5">
-<button data-tab="all" class="nav-tab px-3 py-1.5 rounded-lg bg-sky-600 text-white font-medium text-xs">All Dashboard</button>
-<button data-tab="chartSec" class="nav-tab px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 text-xs">Live Chart &amp; Footprint</button>
-<button data-tab="signalsSec" class="nav-tab px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 text-xs">Signals, P&amp;L &amp; Logic</button>
-<button data-tab="backtestSec" class="nav-tab px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 text-xs">Backtest Results</button>
-<button data-tab="marketSec" class="nav-tab px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 text-xs">DOM, FII/DII &amp; Heatmap</button>
-</nav>
-</header>
-<main class="max-w-6xl mx-auto px-3 pt-3 space-y-3">
-<section class="card p-3 border-l-4 border-l-emerald-400">
-<div class="flex flex-wrap items-center justify-between gap-2 mb-1">
-<div class="flex items-center gap-2"><span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-semibold text-[11px]">MARKET BIAS: BULLISH RECOVERY</span><span class="text-slate-400 text-[11px]">VWAP: <b class="text-slate-200">25,618</b> | VIX: <b class="text-amber-300">13.42 (-2.1%)</b></span></div>
-<span class="text-[11px] text-sky-400 font-medium">Day Range: 25,510 – 25,815</span>
-</div>
-<p class="text-slate-300 text-xs leading-relaxed">Subah gap-up ke baad 25,815 par profit booking aayi, lekin 25,600–25,620 demand zone par strong DII buying (+₹2,415 Cr) aur 1.18 PCR ne market ko support diya hai. Abhi NIFTY VWAP ke upar consolidate kar raha hai — OTM Gamma scalps ke liye momentum active hai.</p>
-</section>
-<section id="indexGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></section>
-<section id="chartSec" class="card p-3 space-y-2.5">
-<div class="flex flex-wrap items-center justify-between gap-2">
-<div id="tfBar" class="flex items-center gap-1 overflow-x-auto no-scrollbar"><button data-tf="1m" class="tf-btn px-2.5 py-1 rounded bg-slate-800 text-slate-300">1m</button><button data-tf="3m" class="tf-btn px-2.5 py-1 rounded bg-slate-800 text-slate-300">3m</button><button data-tf="5m" class="tf-btn px-2.5 py-1 rounded bg-slate-800 text-slate-300">5m</button><button data-tf="15m" class="tf-btn px-2.5 py-1 rounded bg-sky-600 text-white font-semibold">15m</button><button data-tf="30m" class="tf-btn px-2.5 py-1 rounded bg-slate-800 text-slate-300">30m</button><button data-tf="1H" class="tf-btn px-2.5 py-1 rounded bg-slate-800 text-slate-300">1H</button></div>
-<div class="flex flex-wrap items-center gap-1.5">
-<select id="candleTypeSel" class="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-slate-200 text-xs"><option value="candles">Type: Standard Candles</option><option value="heikin">Type: Heikin-Ashi</option><option value="hollow">Type: Hollow Candles</option><option value="ohlc">Type: OHLC Bars</option></select>
-<button id="fpToggleBtn" class="px-2.5 py-1 rounded bg-sky-600 text-white font-medium text-xs">Footprint: ON</button>
-<button id="emaToggleBtn" class="px-2.5 py-1 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 text-xs">EMA 20: ON</button>
-</div>
-</div>
-<div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-800">
-<div><h2 id="chartTitle" class="font-bold text-white text-sm">NIFTY 50 — 15m (Standard Candles)</h2><p class="text-[11px] text-slate-400">Drag Left/Right for Purana Data • Press + to Zoom Footprint Numbers</p></div>
-<div class="flex items-center gap-2"><div class="px-2 py-1 rounded bg-slate-900 border border-slate-800 text-[11px]">Delta: <span id="deltaStat" class="font-bold text-emerald-400">+0</span></div><div class="px-2 py-1 rounded bg-slate-900 border border-slate-800 text-[11px]">POC: <span id="pocStat" class="font-bold text-purple-400">25650.7</span></div><button id="zoomInBtn" class="w-7 h-7 rounded bg-slate-800 hover:bg-slate-700 text-white font-bold">+</button><button id="zoomOutBtn" class="w-7 h-7 rounded bg-slate-800 hover:bg-slate-700 text-white font-bold">-</button></div>
-</div>
-<div class="relative h-72 sm:h-80 w-full bg-[#070d18] rounded-lg border border-slate-800 overflow-hidden"><canvas id="chartCanvas" class="w-full h-full cursor-grab active:cursor-grabbing"></canvas></div>
-</section>
-<section id="backtestSec" class="card p-3 space-y-2.5">
-<div class="flex flex-wrap items-center justify-between gap-2">
-<select id="stratSel" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-200 text-xs flex-1 min-w-[210px]"><option value="gamma">💥 Gamma Blast Pro (₹4.5 SL / +20-100 Tgt)</option><option value="vwap">🔄 VWAP Footprint Trap (₹4.0 SL / +25-70 Tgt)</option><option value="orb">⚡ 15m ORB Delta Surge (₹5.0 SL / +30-80 Tgt)</option></select>
-<div class="flex gap-2"><button id="runBtBtn" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs">⚡ Run Backtest</button><button id="clearBtBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs">Clear</button></div>
-</div>
-<div class="grid grid-cols-3 sm:grid-cols-5 gap-2 text-center">
-<div class="p-2 rounded bg-slate-900 border border-slate-800"><div class="text-[10px] text-slate-400">Trades</div><div id="btTrades" class="font-bold text-white">0</div></div>
-<div class="p-2 rounded bg-slate-900 border border-slate-800"><div class="text-[10px] text-slate-400">Win %</div><div id="btWin" class="font-bold text-emerald-400">0%</div></div>
-<div class="p-2 rounded bg-slate-900 border border-slate-800"><div class="text-[10px] text-slate-400">Net P&amp;L</div><div id="btPnl" class="font-bold text-emerald-400">₹0</div></div>
-<div class="p-2 rounded bg-slate-900 border border-slate-800"><div class="text-[10px] text-slate-400">Profit Factor</div><div id="btPf" class="font-bold text-sky-400">0.00</div></div>
-<div class="p-2 rounded bg-slate-900 border border-slate-800 col-span-3 sm:col-span-1"><div class="text-[10px] text-slate-400">Max Drawdown</div><div id="btDd" class="font-bold text-rose-400">₹0</div></div>
-</div>
-<div id="btTableWrap" class="hidden overflow-x-auto max-h-56 overflow-y-auto border border-slate-800 rounded-lg"><table class="w-full text-left text-xs"><thead class="bg-slate-900 text-slate-400 sticky top-0"><tr><th class="p-2">#</th><th class="p-2">Time</th><th class="p-2">Side</th><th class="p-2">Entry → Exit</th><th class="p-2">Pts</th><th class="p-2">Result</th><th class="p-2 text-right">P&amp;L (₹)</th></tr></thead><tbody id="btBody" class="divide-y divide-slate-800/70"></tbody></table></div>
-</section>
-<section id="signalsSec" class="card p-3 space-y-3">
-<div class="flex flex-wrap items-center justify-between gap-2"><h2 class="font-bold text-white text-sm">🎯 Today's 8 NIFTY 50 OTM Signals &amp; Website P&amp;L</h2><label class="flex items-center gap-1.5 text-xs text-slate-300">Budget ₹:<input id="budgetInp" type="number" value="3000" min="1500" step="500" class="w-24 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white font-semibold" /></label></div>
-<div id="pnlSummaryBar" class="grid grid-cols-2 sm:grid-cols-5 gap-2 p-2.5 rounded-xl bg-gradient-to-r from-slate-900 to-[#0f1f38] border border-sky-500/30"></div>
-<div class="overflow-x-auto border border-slate-800 rounded-lg"><table class="w-full text-left text-xs whitespace-nowrap"><thead class="bg-slate-900 text-slate-400"><tr><th class="p-2"># / Strike</th><th class="p-2">Status</th><th class="p-2">Entry → Exit</th><th class="p-2">SL / Tgt</th><th class="p-2">Qty (Cost)</th><th class="p-2 text-right">Trade P&amp;L</th><th class="p-2 text-center">Logic</th></tr></thead><tbody id="sigBody" class="divide-y divide-slate-800/80"></tbody></table></div>
-<div class="space-y-2 pt-1"><h3 class="font-bold text-sky-300 text-xs sm:text-sm">📖 Har Trade Ke Peeche Ka Complete Logic (All 8 Signals)</h3><div id="allLogicGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div></div>
-</section>
-<section id="marketSec" class="grid grid-cols-1 md:grid-cols-2 gap-3">
-<div class="card p-3 space-y-2">
-<div class="flex justify-between items-center"><h3 class="font-bold text-white">🏛️ FII / DII &amp; Active OTM Setup</h3><span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 text-[11px]">PCR: 1.18 Bullish</span></div>
-<div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 flex justify-between items-center"><div><div class="text-[10px] text-slate-400">ACTIVE GAMMA CE</div><div class="font-bold text-white">NIFTY 25750 CE</div></div><div class="text-right"><div class="text-[10px] text-slate-400">LTP / Target</div><div id="activeSetupLtp" class="font-bold text-emerald-400">₹35.00 (+85 Tgt)</div></div></div>
-<div class="space-y-1.5 text-xs"><div class="flex justify-between"><span>FII Cash</span><span class="text-rose-400 font-semibold">-₹1,842.60 Cr</span></div><div class="h-1.5 rounded bg-slate-800 overflow-hidden"><div class="h-full bg-rose-500 w-[42%]"></div></div><div class="flex justify-between"><span>DII Cash</span><span class="text-emerald-400 font-semibold">+₹2,415.15 Cr</span></div><div class="h-1.5 rounded bg-slate-800 overflow-hidden"><div class="h-full bg-emerald-500 w-[68%]"></div></div></div>
-</div>
-<div class="card p-3 space-y-2"><h3 class="font-bold text-white">📊 Live Order Book (DOM)</h3><div id="domBox" class="space-y-1 font-mono text-[11px]"></div></div>
-<div class="card p-3 space-y-2 md:col-span-2"><h3 class="font-bold text-white">🔥 High-Volume F&amp;O Stocks Heatmap</h3><div id="heatmapBox" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2"></div></div>
-</section>
-</main>
 <script>
-const S = {
-sym: 'NIFTY 50', tf: '15m', candleType: 'candles', footprint: true, ema: true, zoom: 1, offset: 0, budget: 3000, selSig: 6, candles: [],
-indices: [{ name:'NIFTY 50', price:25650.73, chg:0.64 }, { name:'BANK NIFTY', price:55262.42, chg:0.52 }, { name:'SENSEX', price:84330.94, chg:0.58 }, { name:'FINNIFTY', price:25423.48, chg:0.41 }],
-signals: [
-{ id:1, time:'09:25 AM', strike:'25700 CE', entry:34.0, exit:62.5, sl:29.5, tgt:'+25 / +55', status:'TGT HIT', prob:88, logic:['1. Setup: Opening Range (9:15–9:25) breakout above 25,640 + 3.2x Ask Imbalance.','2. Confirm: Net Delta +1,840 surge & VWAP support. ₹4.5 SL → +28.5 pts booked.'] },
-{ id:2, time:'10:10 AM', strike:'25750 CE', entry:28.5, exit:48.5, sl:24.0, tgt:'+20 / +45', status:'TGT HIT', prob:86, logic:['1. Setup: EMA-20 pullback par 2.9x Buy Imbalance + Bid absorption at 25,680.','2. Confirm: Call short-covering + Delta +1,420 shift. ₹4.5 SL → +20 pts Tgt-1 hit.'] },
-{ id:3, time:'10:55 AM', strike:'25650 PE', entry:36.0, exit:66.0, sl:31.0, tgt:'+22 / +50', status:'TGT HIT', prob:89, logic:['1. Setup: 25,815 double-top rejection par 4x Selling Imbalance + trapped longs.','2. Confirm: VWAP breakdown + negative POC shift. ₹5.0 SL → +30 pts booked.'] },
-{ id:4, time:'11:40 AM', strike:'25600 PE', entry:31.0, exit:61.0, sl:26.5, tgt:'+30 / +70', status:'TGT HIT', prob:91, logic:['1. Setup: Mid-day consolidation breakdown; Bid absorption failed at 25,710.','2. Confirm: Cumulative Delta -3,100 confirm hone par +30 pts Tgt-1 booked.'] },
-{ id:5, time:'12:35 PM', strike:'25700 CE', entry:26.0, exit:22.0, sl:22.0, tgt:'+25 / +65', status:'SL HIT', prob:74, logic:['1. Setup: 25,610 demand zone bounce try par micro Buy Imbalance mila.','2. Exit: FII futures selling pressure se follow-through fail; strict ₹4.0 SL exit.'] },
-{ id:6, time:'02:15 PM', strike:'25650 CE', entry:24.0, exit:72.0, sl:19.5, tgt:'+45 / +95', status:'TGT HIT', prob:94, logic:['1. Setup: 1:30–2:15 PM tight range false breakdown ke baad 3.5x Buy Imbalance.','2. Confirm: Net Delta +2,950 surge + Gamma Blast Zone → +48 pts spike booked.'] },
-{ id:7, time:'02:50 PM', strike:'25750 CE', entry:19.5, exit:54.5, sl:15.5, tgt:'+35 / +85', status:'TGT HIT', prob:87, logic:['1. Setup: 25,700 breakout ke baad OTM Gamma continuation entry at ₹19.5.','2. Confirm: Footprint POC upward shift + 18% Call OI unwinding → +35 pts hit.'] },
-{ id:8, time:'03:12 PM', strike:'25750 CE', entry:22.0, exit:28.5, sl:17.5, tgt:'+30 / +100', status:'ACTIVE', prob:88, logic:['1. Setup: Closing hour institutional buying imbalance + PCR 1.18 Bullish.','2. Confirm: VWAP hold & DII +₹2,415 Cr support; trailing SL cost par (+6.5 pts live).'] }
-]
+// === GLOBAL STATE ===
+const state = {
+  tf: '15m',
+  candleType: 'standard',
+  showFootprint: true,
+  showEMA: true,
+  zoom: 1.0,      // >= 1.55 shows detailed Bid x Ask footprint numbers
+  panOffset: 0,
+  spot: 25685.40,
+  candles: [],
+  isDragging: false,
+  dragStartX: 0
 };
-const $ = id => document.getElementById(id);
-function genCandles(base = 25680, n = 90) {
-const arr = []; let p = base;
-for (let i = 0; i < n; i++) { const o = p, mv = (Math.random() - 0.485) * 34, c = +(o + mv).toFixed(1), h = +(Math.max(o, c) + Math.random() * 18).toFixed(1), l = +(Math.min(o, c) - Math.random() * 18).toFixed(1); arr.push({ o, h, l, c, delta: Math.round((c - o) * 110 + (Math.random() - 0.5) * 900), fp: [0,1,2,3].map(k => ({ p: +(l + ((h - l) / 4) * (k + 0.5)).toFixed(0), bid: Math.floor(80 + Math.random() * 420), ask: Math.floor(80 + Math.random() * 420) })), t: ${9 + Math.floor((i * 15) / 60)}:${String((i * 15) % 60).padStart(2,&#39;0&#39;)} }); p = c; }
-return arr;
+
+// Generate realistic historical candles with footprint bid/ask levels
+function generateCandles(count = 75) {
+  const arr = [];
+  let price = 25540;
+  const now = Date.now();
+  const stepMs = { '1m':60000, '3m':180000, '5m':300000, '15m':900000, '30m':1800000, '1H':3600000 }[state.tf] || 900000;
+
+  for (let i = count; i >= 0; i--) {
+    const o = price;
+    const move = (Math.random() - 0.47) * 28;
+    const c = +(o + move).toFixed(1);
+    const h = +(Math.max(o, c) + Math.random() * 12).toFixed(1);
+    const l = +(Math.min(o, c) - Math.random() * 12).toFixed(1);
+    const levels = buildFootprintLevels(l, h, c >= o);
+    const delta = levels.reduce((s, lv) => s + (lv.ask - lv.bid), 0);
+    let poc = levels[0];
+    levels.forEach(lv => { if ((lv.bid + lv.ask) > (poc.bid + poc.ask)) poc = lv; });
+    arr.push({ t: now - i * stepMs, o, h, l, c, delta, poc: poc.price, levels });
+    price = c;
+  }
+  state.spot = arr[arr.length - 1].c;
+  state.candles = arr;
 }
-function toHeikin(cs) { const out = []; cs.forEach((d, i) => { const c = +((d.o + d.h + d.l + d.c) / 4).toFixed(1), o = i === 0 ? +((d.o + d.c) / 2).toFixed(1) : +((out[i-1].o + out[i-1].c) / 2).toFixed(1); out.push({ ...d, o, c, h: Math.max(d.h, o, c), l: Math.min(d.l, o, c) }); }); return out; }
+
+function buildFootprintLevels(low, high, bullish) {
+  const rows = 5;
+  const step = Math.max(1, (high - low) / rows);
+  const levels = [];
+  for (let i = 0; i < rows; i++) {
+    const p = +(low + i * step + step / 2).toFixed(1);
+    const bid = Math.floor(80 + Math.random() * (bullish ? 220 : 380));
+    const ask = Math.floor(80 + Math.random() * (bullish ? 380 : 220));
+    levels.push({ price: p, bid, ask });
+  }
+  return levels;
+}
+
+function getHeikinAshi(candles) {
+  const ha = [];
+  candles.forEach((c, idx) => {
+    const haC = (c.o + c.h + c.l + c.c) / 4;
+    const haO = idx === 0 ? (c.o + c.c) / 2 : (ha[idx - 1].o + ha[idx - 1].c) / 2;
+    const haH = Math.max(c.h, haO, haC);
+    const haL = Math.min(c.l, haO, haC);
+    ha.push({ ...c, o: haO, h: haH, l: haL, c: haC });
+  });
+  return ha;
+}
+
+function calcEMA(data, period = 20) {
+  const k = 2 / (period + 1);
+  const ema = [];
+  data.forEach((d, i) => {
+    if (i === 0) ema.push(d.c);
+    else ema.push(d.c * k + ema[i - 1] * (1 - k));
+  });
+  return ema;
+}
+
+// === CANVAS RENDERER (5 CANDLE TYPES + ZOOMABLE FOOTPRINT + DELTA) ===
 function drawChart() {
-const cv = $('chartCanvas'), ctx = cv.getContext('2d');
-cv.width = cv.clientWidth * devicePixelRatio; cv.height = cv.clientHeight * devicePixelRatio; ctx.scale(devicePixelRatio, devicePixelRatio);
-const W = cv.clientWidth, H = cv.clientHeight, padR = 54, padB = 34, src = S.candleType === 'heikin' ? toHeikin(S.candles) : S.candles;
-const visCount = Math.max(10, Math.min(src.length, Math.round(28 / S.zoom))), end = Math.max(visCount, src.length - S.offset), view = src.slice(Math.max(0, end - visCount), end);
-const hi = Math.max(...view.map(d => d.h)) + 15, lo = Math.min(...view.map(d => d.l)) - 15, yOf = p => 10 + ((hi - p) / (hi - lo || 1)) * (H - padB - 14), cw = (W - padR - 10) / view.length;
-ctx.fillStyle = '#070d18'; ctx.fillRect(0, 0, W, H); ctx.strokeStyle = '#132036'; ctx.lineWidth = 1;
-for (let g = 0; g <= 4; g++) { const y = 10 + (g / 4) * (H - padB - 14); ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W - padR, y); ctx.stroke(); ctx.fillStyle = '#64748b'; ctx.font = '10px monospace'; ctx.fillText((hi - (g / 4) * (hi - lo)).toFixed(1), W - padR + 4, y + 3); }
-const last = view[view.length - 1], pocY = yOf(last.c);
-ctx.setLineDash([4,4]); ctx.strokeStyle = '#a855f7'; ctx.beginPath(); ctx.moveTo(0, pocY); ctx.lineTo(W - padR, pocY); ctx.stroke(); ctx.setLineDash([]);
-ctx.fillStyle = '#0ea5e9'; ctx.fillRect(W - padR, pocY - 8, padR, 16); ctx.fillStyle = '#fff'; ctx.font = 'bold 10px monospace'; ctx.fillText(last.c.toFixed(1), W - padR + 3, pocY + 3);
-if (S.ema) { ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 1.6; ctx.beginPath(); let ema = view[0].c; view.forEach((d, i) => { ema = d.c * (2/21) + ema * (19/21); const x = 6 + i * cw + cw / 2; i ? ctx.lineTo(x, yOf(ema)) : ctx.moveTo(x, yOf(ema)); }); ctx.stroke(); }
-view.forEach((d, i) => {
-const x = 6 + i * cw + cw / 2, bw = Math.max(4, cw * 0.56), up = d.c >= d.o, col = up ? '#10b981' : '#ef4444';
-ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(x, yOf(d.h)); ctx.lineTo(x, yOf(d.l)); ctx.stroke();
-const top = yOf(Math.max(d.o, d.c)), bh = Math.max(2, yOf(Math.min(d.o, d.c)) - top);
-if (S.candleType === 'ohlc') { ctx.beginPath(); ctx.moveTo(x - bw/2, yOf(d.o)); ctx.lineTo(x, yOf(d.o)); ctx.moveTo(x, yOf(d.c)); ctx.lineTo(x + bw/2, yOf(d.c)); ctx.stroke(); }
-else if (S.candleType === 'hollow' && up) ctx.strokeRect(x - bw/2, top, bw, bh); else ctx.fillRect(x - bw/2, top, bw, bh);
-if (S.footprint && cw >= 42) { ctx.font = '8px monospace'; d.fp.forEach(lvl => { const ly = yOf(lvl.p); ctx.fillStyle = 'rgba(6,11,20,0.75)'; ctx.fillRect(x - bw/2, ly - 7, bw, 9); ctx.fillStyle = (lvl.ask > lvl.bid * 1.8 || lvl.bid > lvl.ask * 1.8) ? '#facc15' : '#cbd5e1'; ctx.fillText(${lvl.bid}×${lvl.ask}, x - bw/2 + 1, ly); }); }
-else if (S.footprint) d.fp.forEach(lvl => { if (lvl.ask > lvl.bid * 1.8 || lvl.bid > lvl.ask * 1.8) { ctx.fillStyle = '#facc15'; ctx.fillRect(x - 2, yOf(lvl.p) - 2, 4, 4); } });
-const dh = Math.min(22, Math.max(3, Math.abs(d.delta) / 150)); ctx.fillStyle = d.delta >= 0 ? 'rgba(16,185,129,0.65)' : 'rgba(239,68,68,0.65)'; ctx.fillRect(x - bw/2, H - dh - 4, bw, dh);
-});
-$('deltaStat').textContent = (last.delta >= 0 ? '+' : '') + last.delta; $('deltaStat').className = 'font-bold ' + (last.delta >= 0 ? 'text-emerald-400' : 'text-rose-400'); $('pocStat').textContent = last.c.toFixed(1);
+  const canvas = document.getElementById('marketCanvas');
+  if (!canvas) return;
+  const rect = canvas.parentElement.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = rect.width * dpr;
+  canvas.height = rect.height * dpr;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+
+  const W = rect.width, H = rect.height;
+  const priceH = H * 0.74;
+  const deltaTop = priceH + 10;
+  const deltaH = H - deltaTop - 22;
+  const padR = 58, padT = 16;
+
+  ctx.clearRect(0, 0, W, H);
+  const raw = state.candleType === 'heikin' ? getHeikinAshi(state.candles) : state.candles;
+  const ema20 = calcEMA(raw, 20);
+
+  const baseCandleW = 14 * state.zoom;
+  const gap = Math.max(4, 6 * state.zoom);
+  const stepX = baseCandleW + gap;
+  const visibleCount = Math.max(5, Math.floor((W - padR - 12) / stepX));
+
+  const maxOffset = Math.max(0, raw.length - visibleCount);
+  state.panOffset = Math.max(0, Math.min(maxOffset, state.panOffset));
+  const endIdx = raw.length - Math.floor(state.panOffset);
+  const startIdx = Math.max(0, endIdx - visibleCount);
+  const slice = raw.slice(startIdx, endIdx);
+  if (!slice.length) return;
+
+  let minP = Infinity, maxP = -Infinity, maxDelta = 100;
+  slice.forEach(c => {
+    if (c.l < minP) minP = c.l;
+    if (c.h > maxP) maxP = c.h;
+    if (Math.abs(c.delta) > maxDelta) maxDelta = Math.abs(c.delta);
+  });
+  const pPad = (maxP - minP) * 0.12 || 10;
+  minP -= pPad; maxP += pPad;
+  const yOf = p => padT + ((maxP - p) / (maxP - minP)) * (priceH - padT - 8);
+
+  // Horizontal grid + right price axis
+  ctx.strokeStyle = '#172033'; ctx.lineWidth = 1; ctx.fillStyle = '#64748b'; ctx.font = '10px sans-serif';
+  for (let i = 0; i <= 4; i++) {
+    const p = minP + ((maxP - minP) * i) / 4;
+    const y = yOf(p);
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W - padR, y); ctx.stroke();
+    ctx.fillText(p.toFixed(1), W - padR + 5, y + 3);
+  }
+
+  // Area Chart Mode
+  if (state.candleType === 'area') {
+    ctx.beginPath();
+    slice.forEach((c, i) => {
+      const x = 10 + i * stepX + baseCandleW / 2;
+      const y = yOf(c.c);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.strokeStyle = '#06b6d4'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.lineTo(10 + (slice.length - 1) * stepX + baseCandleW / 2, priceH);
+    ctx.lineTo(10 + baseCandleW / 2, priceH);
+    ctx.closePath();
+    const grad = ctx.createLinearGradient(0, padT, 0, priceH);
+    grad.addColorStop(0, 'rgba(6,182,212,0.32)'); grad.addColorStop(1, 'rgba(6,182,212,0.01)');
+    ctx.fillStyle = grad; ctx.fill();
+  }
+
+  // Draw Candles & Footprint
+  const showFPNumbers = state.showFootprint && baseCandleW >= 34;
+  slice.forEach((c, i) => {
+    const x = 10 + i * stepX;
+    const cx = x + baseCandleW / 2;
+    const isUp = c.c >= c.o;
+    const col = isUp ? '#10b981' : '#ef4444';
+    const yH = yOf(c.h), yL = yOf(c.l), yO = yOf(c.o), yC = yOf(c.c);
+
+    if (state.candleType !== 'area') {
+      ctx.strokeStyle = col; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(cx, yH); ctx.lineTo(cx, yL); ctx.stroke();
+
+      if (state.candleType === 'ohlc') {
+        ctx.beginPath();
+        ctx.moveTo(x, yO); ctx.lineTo(cx, yO);
+        ctx.moveTo(cx, yC); ctx.lineTo(x + baseCandleW, yC);
+        ctx.stroke();
+      } else {
+        const top = Math.min(yO, yC), bh = Math.max(2, Math.abs(yC - yO));
+        if (state.candleType === 'hollow' && isUp) {
+          ctx.fillStyle = '#060a12'; ctx.fillRect(x, top, baseCandleW, bh);
+          ctx.strokeStyle = col; ctx.strokeRect(x, top, baseCandleW, bh);
+        } else {
+          ctx.fillStyle = showFPNumbers ? (isUp ? 'rgba(16,185,129,0.22)' : 'rgba(239,68,68,0.22)') : col;
+          ctx.fillRect(x, top, baseCandleW, bh);
+          if (showFPNumbers) { ctx.strokeStyle = col; ctx.strokeRect(x, top, baseCandleW, bh); }
+        }
+      }
+    }
+
+    // Footprint Bid x Ask Numbers & Gold POC Box when zoomed in
+    if (showFPNumbers && c.levels) {
+      ctx.font = 'bold 9px monospace';
+      ctx.textAlign = 'center';
+      c.levels.forEach(lv => {
+        const ly = yOf(lv.price);
+        const isPoc = lv.price === c.poc;
+        const buyImb = lv.ask > lv.bid * 1.7;
+        const sellImb = lv.bid > lv.ask * 1.7;
+        if (isPoc) {
+          ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 1.2;
+          ctx.strokeRect(x + 1, ly - 6, baseCandleW - 2, 12);
+        }
+        ctx.fillStyle = buyImb ? '#34d399' : sellImb ? '#f87171' : '#e2e8f0';
+        ctx.fillText(`${lv.bid}×${lv.ask}`, cx, ly + 3);
+      });
+      ctx.textAlign = 'left';
+    }
+
+    // Delta Histogram Bar
+    const dZero = deltaTop + deltaH / 2;
+    const dBarH = (Math.abs(c.delta) / maxDelta) * (deltaH / 2 - 2);
+    ctx.fillStyle = c.delta >= 0 ? '#10b981' : '#ef4444';
+    if (c.delta >= 0) ctx.fillRect(x + 1, dZero - dBarH, Math.max(2, baseCandleW - 2), dBarH);
+    else ctx.fillRect(x + 1, dZero, Math.max(2, baseCandleW - 2), dBarH);
+  });
+
+  // EMA 20 Overlay
+  if (state.showEMA) {
+    ctx.beginPath(); ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 1.6;
+    for (let i = startIdx; i < endIdx; i++) {
+      const x = 10 + (i - startIdx) * stepX + baseCandleW / 2;
+      const y = yOf(ema20[i]);
+      if (i === startIdx) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+
+  // Delta Divider & Label
+  ctx.strokeStyle = '#1e293b'; ctx.beginPath(); ctx.moveTo(0, deltaTop - 4); ctx.lineTo(W, deltaTop - 4); ctx.stroke();
+  ctx.fillStyle = '#94a3b8'; ctx.font = '10px sans-serif';
+  ctx.fillText('DELTA', 6, deltaTop + 8);
+
+  // Update Meta
+  const last = slice[slice.length - 1];
+  const dEl = document.getElementById('metaDelta');
+  dEl.textContent = (last.delta >= 0 ? '+' : '') + last.delta;
+  dEl.className = last.delta >= 0 ? 'up' : 'dn';
+  document.getElementById('metaPoc').textContent = last.poc.toFixed(1);
+  document.getElementById('zoomLabel').textContent = `Zoom: ${Math.round(state.zoom * 100)}%${showFPNumbers ? ' (Footprint Active)' : ''}`;
 }
-function renderIndices() { $('indexGrid').innerHTML = S.indices.map(idx => &lt;button onclick=&quot;selectSym(&#39;${idx.name}&#39;)&quot; class=&quot;text-left p-2.5 rounded-xl transition border ${S.sym===idx.name?&#39;bg-sky-600 border-sky-400 text-white&#39;:&#39;bg-[#0d1526] border-slate-800 hover:border-slate-600&#39;}&quot;&gt;&lt;div class=&quot;flex justify-between text-[10px] ${S.sym===idx.name?&#39;text-sky-100&#39;:&#39;text-slate-400&#39;}&quot;&gt;&lt;span&gt;${idx.name}&lt;/span&gt;&lt;span class=&quot;${idx.chg&gt;=0?&#39;text-emerald-400&#39;:&#39;text-rose-400&#39;} font-semibold&quot;&gt;${idx.chg&gt;=0?&#39;+&#39;:&#39;&#39;}${idx.chg.toFixed(2)}%&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;text-base sm:text-lg font-bold mt-0.5&quot;&gt;${idx.price.toLocaleString(&#39;en-IN&#39;,{minimumFractionDigits:2})}&lt;/div&gt;&lt;/button&gt;).join(''); }
-window.selectSym = name => { S.sym = name; S.candles = genCandles(S.indices.find(i=>i.name=name).price, 90); S.offset = 0; renderIndices(); updateTitle(); drawChart(); };
-function updateTitle() { const m={candles:'Standard Candles',heikin:'Heikin-Ashi',hollow:'Hollow Candles',ohlc:'OHLC Bars'}; $('chartTitle').textContent = ${S.sym} — ${S.tf} (${m[S.candleType]}); }
-function renderAllLogic() {
-(&#39;allLogicGrid&#39;).innerHTML = S.signals.map(s =&gt; `&lt;div id=&quot;logicCard-${s.id}&quot; class=&quot;p-2.5 rounded-xl border transition ${S.selSig===s.id?&#39;bg-sky-950/40 border-sky-400&#39;:&#39;bg-[#091222] border-slate-800&#39;}&quot;&gt;&lt;div class=&quot;flex justify-between items-center mb-1&quot;&gt;&lt;span class=&quot;font-bold text-white&quot;&gt;#${s.id} NIFTY ${s.strike} &lt;span class=&quot;text-slate-400 font-normal&quot;&gt;(${s.time})&lt;/span&gt;&lt;/span&gt;&lt;span class=&quot;text-[11px] font-bold ${s.status===&#39;SL HIT&#39;?&#39;text-rose-400&#39;:&#39;text-emerald-400&#39;}&quot;&gt;${s.status} • ${s.prob}%&lt;/span&gt;&lt;/div&gt;${s.logic.map(l =&gt; `&lt;p class=&quot;text-[11px] text-slate-300 leading-snug&quot;&gt;{l}</p>).join(&#39;&#39;)}&lt;/div&gt;).join('');
-}
-window.openLogic = id => { S.selSig = id; renderAllLogic(); renderSignals(); $(logicCard-${id}).scrollIntoView({ behavior:'smooth', block:'center' }); };
+  // === 8 DAILY NIFTY 50 OTM SIGNALS (3-4 PT SL | 25 TO 500 PT TARGETS) ===
+const dailySignals = [
+  { id:1, strike:'25700 CE', status:'TARGET HIT', entry:28, exit:62, sl:3.5, tgt:34, logic:'VWAP reclaim + 15m candle par +680 positive Delta aur 25,650 par strong Bid absorption.' },
+  { id:2, strike:'25750 CE', status:'TARGET HIT', entry:35, exit:120, sl:4.0, tgt:85, logic:'Gamma Blast trigger: 25,700 CE writers trap hue aur DII block buying se sharp short-covering.' },
+  { id:3, strike:'25600 PE', status:'TARGET HIT', entry:24, exit:52, sl:3.0, tgt:28, logic:'Day high 25,815 par selling imbalance (Ask < Bid 2.4x) aur negative delta divergence par scalp.' },
+  { id:4, strike:'25800 CE', status:'TARGET HIT', entry:19, exit:159, sl:3.5, tgt:140, logic:'Breakout above PDH with 3 consecutive stacked Buy imbalances aur PCR jump 1.05 → 1.18.' },
+  { id:5, strike:'25550 PE', status:'SL HIT',     entry:22, exit:18.5, sl:3.5, tgt:45, logic:'VWAP breakdown attempt tha par 25,610 demand zone par institutional limit bids ne reversal diya.' },
+  { id:6, strike:'25850 CE', status:'TARGET HIT', entry:14, exit:224, sl:3.0, tgt:210, logic:'Hero-Zero Gamma expansion: IV spike + 1.2L qty sweep order NIFTY Futures me.' },
+  { id:7, strike:'25900 CE', status:'ACTIVE',     entry:18, exit:128, sl:4.0, tgt:320, logic:'Trend continuation above EMA 20; POC upar shift ho raha hai, trailing SL cost par.' },
+  { id:8, strike:'26000 CE', status:'BIG RUNNER', entry:12, exit:497, sl:4.0, tgt:485, logic:'Expiry Mega Gamma Squeeze setup: 25,800–25,900 call writers panic cover kar rahe hain.' }
+];
+
 function renderSignals() {
-let net = 0, grossWin = 0, grossLoss = 0, wins = 0, losses = 0, active = 0;
-$('sigBody').innerHTML = S.signals.map(sig => {
-const lots = Math.max(1, Math.floor(S.budget / (sig.entry * 75))), qty = lots * 75, cost = Math.round(qty * sig.entry), pts = +(sig.exit - sig.entry).toFixed(1), pnl = Math.round(pts * qty);
-net += pnl; if (sig.status === 'ACTIVE') active++; else if (pnl >= 0) { wins++; grossWin += pnl; } else { losses++; grossLoss += Math.abs(pnl); }
-const stCls = sig.status='TGT HIT'?'bg-emerald-500/20 text-emerald-400':sig.status==='SL HIT'?'bg-rose-500/20 text-rose-400':'bg-sky-500/20 text-sky-300';
-return &lt;tr class=&quot;${S.selSig===sig.id?&#39;bg-sky-950/40&#39;:&#39;hover:bg-slate-900/60&#39;}&quot;&gt;&lt;td class=&quot;p-2&quot;&gt;&lt;div class=&quot;font-bold text-white&quot;&gt;#${sig.id} NIFTY ${sig.strike}&lt;/div&gt;&lt;div class=&quot;text-[10px] text-slate-400&quot;&gt;${sig.time} • Prob ${sig.prob}%&lt;/div&gt;&lt;/td&gt;&lt;td class=&quot;p-2&quot;&gt;&lt;span class=&quot;px-1.5 py-0.5 rounded text-[10px] font-bold ${stCls}&quot;&gt;${sig.status}&lt;/span&gt;&lt;/td&gt;&lt;td class=&quot;p-2 font-mono&quot;&gt;₹${sig.entry} → &lt;b class=&quot;${pts&gt;=0?&#39;text-emerald-400&#39;:&#39;text-rose-400&#39;}&quot;&gt;₹${sig.exit.toFixed(1)}&lt;/b&gt; &lt;span class=&quot;text-[10px] text-slate-400&quot;&gt;(${pts&gt;=0?&#39;+&#39;:&#39;&#39;}${pts})&lt;/span&gt;&lt;/td&gt;&lt;td class=&quot;p-2&quot;&gt;&lt;span class=&quot;text-rose-400&quot;&gt;₹${sig.sl}&lt;/span&gt; / &lt;span class=&quot;text-emerald-400&quot;&gt;${sig.tgt}&lt;/span&gt;&lt;/td&gt;&lt;td class=&quot;p-2&quot;&gt;${qty} (${lots}L)&lt;div class=&quot;text-[10px] text-sky-400&quot;&gt;₹${cost.toLocaleString(&#39;en-IN&#39;)}&lt;/div&gt;&lt;/td&gt;&lt;td class=&quot;p-2 text-right font-bold ${pnl&gt;=0?&#39;text-emerald-400&#39;:&#39;text-rose-400&#39;}&quot;&gt;${pnl&gt;=0?&#39;+&#39;:&#39;&#39;}₹${pnl.toLocaleString(&#39;en-IN&#39;)}&lt;/td&gt;&lt;td class=&quot;p-2 text-center&quot;&gt;&lt;button onclick=&quot;openLogic(${sig.id})&quot; class=&quot;px-2 py-1 rounded ${S.selSig===sig.id?&#39;bg-sky-600 text-white&#39;:&#39;bg-sky-600/25 text-sky-300 border border-sky-500/30&#39;}&quot;&gt;📖 View&lt;/button&gt;&lt;/td&gt;&lt;/tr&gt;;
-}).join('');
-$('pnlSummaryBar').innerHTML = &lt;div&gt;&lt;div class=&quot;text-[10px] text-slate-400&quot;&gt;Website Net P&amp;amp;L (Today)&lt;/div&gt;&lt;div class=&quot;text-base font-extrabold ${net&gt;=0?&#39;text-emerald-400&#39;:&#39;text-rose-400&#39;}&quot;&gt;${net&gt;=0?&#39;+&#39;:&#39;&#39;}₹${net.toLocaleString(&#39;en-IN&#39;)}&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div class=&quot;text-[10px] text-slate-400&quot;&gt;Win / Loss / Active&lt;/div&gt;&lt;div class=&quot;font-bold text-white&quot;&gt;${wins}W / ${losses}L / ${active}A&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div class=&quot;text-[10px] text-slate-400&quot;&gt;Gross Profit&lt;/div&gt;&lt;div class=&quot;font-bold text-emerald-400&quot;&gt;+₹${grossWin.toLocaleString(&#39;en-IN&#39;)}&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div class=&quot;text-[10px] text-slate-400&quot;&gt;Gross Loss&lt;/div&gt;&lt;div class=&quot;font-bold text-rose-400&quot;&gt;-₹${grossLoss.toLocaleString(&#39;en-IN&#39;)}&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div class=&quot;text-[10px] text-slate-400&quot;&gt;Website Win Rate&lt;/div&gt;&lt;div class=&quot;font-bold text-emerald-400&quot;&gt;${Math.round((wins/(wins+losses||1))*100)}%&lt;/div&gt;&lt;/div&gt;;
+  const budget = Math.max(500, Number(document.getElementById('budgetInput').value) || 3000);
+  const lotSize = 75;
+  let totalPnl = 0;
+  const tbody = document.getElementById('signalsTbody');
+  const logicBox = document.getElementById('logicContainer');
+  tbody.innerHTML = ''; logicBox.innerHTML = '';
+
+  dailySignals.forEach(s => {
+    const costPerLot = s.entry * lotSize;
+    const lots = Math.max(1, Math.floor(budget / costPerLot));
+    const qty = lots * lotSize;
+    const pts = +(s.exit - s.entry).toFixed(1);
+    const pnl = Math.round(pts * qty);
+    totalPnl += pnl;
+    const rr = `1:${Math.round(s.tgt / s.sl)}`;
+    const badgeCls = s.status === 'SL HIT' ? 'b-red' : s.status === 'ACTIVE' ? 'b-gold' : 'b-green';
+
+    tbody.innerHTML += `<tr>
+      <td><strong>#${s.id} ${s.strike}</strong></td>
+      <td><span class="badge ${badgeCls}">${s.status}</span></td>
+      <td>₹${s.entry} → <strong>₹${s.exit}</strong></td>
+      <td><span class="dn">-${s.sl}</span> / <span class="up">+${s.tgt}</span></td>
+      <td>${qty} (₹${Math.round(qty * s.entry).toLocaleString('en-IN')})</td>
+      <td class="${pnl >= 0 ? 'up' : 'dn'}"><strong>${pnl >= 0 ? '+' : ''}₹${pnl.toLocaleString('en-IN')}</strong></td>
+      <td><span class="badge b-blue">${rr}</span></td>
+    </tr>`;
+
+    logicBox.innerHTML += `<div class="logic-card">
+      <div class="logic-head"><span>#${s.id} NIFTY ${s.strike} (SL: ${s.sl}pt | Tgt: +${s.tgt}pt)</span><span class="${pts>=0?'up':'dn'}">${pts>=0?'+':''}${pts} pts</span></div>
+      <div class="logic-body">${s.logic}</div>
+    </div>`;
+  });
+
+  const badge = document.getElementById('totalPnlBadge');
+  badge.textContent = `Net P&L: ${totalPnl >= 0 ? '+' : ''}₹${totalPnl.toLocaleString('en-IN')}`;
+  badge.className = `badge ${totalPnl >= 0 ? 'b-green' : 'b-red'}`;
 }
+
+// === LIVE OPTION CHAIN ===
+function renderOptionChain() {
+  const atm = Math.round(state.spot / 50) * 50;
+  const tbody = document.getElementById('optionChainTbody');
+  tbody.innerHTML = '';
+  for (let k = atm - 200; k <= atm + 200; k += 50) {
+    const dist = state.spot - k;
+    const ceLtp = Math.max(4, +(Math.max(0, dist) + 42 - Math.abs(dist) * 0.14 + (Math.random()*2)).toFixed(1));
+    const peLtp = Math.max(4, +(Math.max(0, -dist) + 40 - Math.abs(dist) * 0.14 + (Math.random()*2)).toFixed(1));
+    const ceOi = (25 + Math.random() * 65).toFixed(1);
+    const peOi = (28 + Math.random() * 72).toFixed(1);
+    const ceChg = ((Math.random() - 0.35) * 14).toFixed(1);
+    const peChg = ((Math.random() - 0.25) * 16).toFixed(1);
+    tbody.innerHTML += `<tr class="${k === atm ? 'atm-row' : ''}">
+      <td>${ceOi}L</td>
+      <td class="${ceChg>=0?'up':'dn'}">${ceChg>=0?'+':''}${ceChg}L</td>
+      <td><strong>₹${ceLtp}</strong></td>
+      <td style="text-align:center;color:var(--gold)">${k}${k===atm?' (ATM)':''}</td>
+      <td><strong>₹${peLtp}</strong></td>
+      <td class="${peChg>=0?'up':'dn'}">${peChg>=0?'+':''}${peChg}L</td>
+      <td>${peOi}L</td>
+    </tr>`;
+  }
+}
+
+// === BULK & INSTITUTIONAL ORDERS ===
+const bulkOrders = [
+  { time:'14:42:11', inst:'NIFTY FUT', side:'BUY', type:'SWEEP', price:'25,692.0', qty:'1,85,000', val:'475.3' },
+  { time:'14:38:04', inst:'NIFTY 25750 CE', side:'BUY', type:'BLOCK', price:'36.4', qty:'4,50,000', val:'16.4' },
+  { time:'14:29:50', inst:'HDFCBANK FUT', side:'BUY', type:'ICEBERG', price:'1,748.5', qty:'3,20,000', val:'55.9' },
+  { time:'14:15:22', inst:'NIFTY 25800 CE', side:'SELL', type:'BLOCK', price:'28.1', qty:'3,00,000', val:'8.4' },
+  { time:'13:58:10', inst:'RELIANCE CASH', side:'BUY', type:'BULK DEAL', price:'2,985.0', qty:'4,10,000', val:'122.4' },
+  { time:'13:41:05', inst:'NIFTY 25600 PE', side:'SELL', type:'WRITING', price:'31.5', qty:'6,00,000', val:'18.9' }
+];
+function renderBulkOrders() {
+  document.getElementById('bulkOrdersTbody').innerHTML = bulkOrders.map(b => `<tr>
+    <td>${b.time}</td><td><strong>${b.inst}</strong></td>
+    <td><span class="badge ${b.side==='BUY'?'b-green':'b-red'}">${b.side}</span></td>
+    <td><span class="badge b-gold">${b.type}</span></td>
+    <td>₹${b.price}</td><td>${b.qty}</td><td><strong>₹${b.val} Cr</strong></td>
+  </tr>`).join('');
+}
+
+// === 10-LEVEL DOM & HEATMAP ===
+function renderDOM() {
+  const base = Math.round(state.spot * 2) / 2;
+  let html = '';
+  for (let i = 0; i < 8; i++) {
+    const p = (base + (4 - i) * 0.5).toFixed(1);
+    const bq = Math.floor(150 + Math.random() * 900);
+    const aq = Math.floor(150 + Math.random() * 900);
+    html += `<div class="dom-row">
+      <div class="bar-bg"><div class="bar-fill-b" style="width:${Math.min(100, bq/10)}%"></div><span class="bar-txt up">${bq}</span></div>
+      <div style="text-align:center;font-weight:700;color:#fff">${p}</div>
+      <div class="bar-bg"><div class="bar-fill-a" style="width:${Math.min(100, aq/10)}%"></div><span class="bar-txt dn">${aq}</span></div>
+    </div>`;
+  }
+  document.getElementById('domContainer').innerHTML = html;
+}
+
+function renderHeatmap() {
+  const stocks = [
+    { s:'RELIANCE', c:'+1.85%' }, { s:'HDFCBANK', c:'+1.42%' }, { s:'ICICIBANK', c:'+0.95%' },
+    { s:'INFY', c:'-0.65%' }, { s:'TCS', c:'+0.40%' }, { s:'SBIN', c:'+2.10%' },
+    { s:'TATAMOTORS', c:'-1.15%' }, { s:'LT', c:'+1.28%' }
+  ];
+  document.getElementById('heatmapGrid').innerHTML = stocks.map(x => {
+    const isUp = x.c.startsWith('+');
+    return `<div class="heat-box" style="background:${isUp?'rgba(16,185,129,0.2)':'rgba(239,68,68,0.2)'};color:${isUp?'#34d399':'#f87171'}">
+      <div>${x.s}</div><div style="font-size:13px">${x.c}</div>
+    </div>`;
+  }).join('');
+}
+
+// === BACKTEST ENGINE & LEADERBOARD ===
 function runBacktest() {
-const strat = $('stratSel').value, trades = []; let equity = 0, peak = 0, maxDd = 0, gWin = 0, gLoss = 0, wins = 0;
-for (let i = 4; i < S.candles.length - 1; i += 4) { const d = S.candles[i]; if ((strat==='gamma' && Math.abs(d.delta) > 350) || (strat==='vwap' && d.c > d.o) || strat==='orb') { const entry = +(20 + (i % 15)).toFixed(1), win = (trades.length % 8 !== 3), pts = win ? +(20 + (i % 38)).toFixed(1) : -4.5, pnl = Math.round(pts * 75); equity += pnl; peak = Math.max(peak, equity); maxDd = Math.max(maxDd, peak - equity); if (pnl > 0) { wins++; gWin += pnl; } else gLoss += Math.abs(pnl); trades.push({ n: trades.length+1, time: d.t, side: d.delta>=0?'CE BUY':'PE BUY', entry, exit: +(entry+pts).toFixed(1), pts, pnl }); } }
-$('btTrades').textContent = trades.length; $('btWin').textContent = Math.round((wins / (trades.length || 1)) * 100) + '%'; $('btPnl').textContent = (equity >= 0 ? '+' : '') + '₹' + equity.toLocaleString('en-IN'); $('btPnl').className = 'font-bold ' + (equity >= 0 ? 'text-emerald-400' : 'text-rose-400'); $('btPf').textContent = (gWin / (gLoss \vert{}\vert{} 1)).toFixed(2); $('btDd').textContent = '-₹' + maxDd.toLocaleString('en-IN');
-$('btBody').innerHTML = trades.map(t => &lt;tr&gt;&lt;td class=&quot;p-2&quot;&gt;${t.n}&lt;/td&gt;&lt;td class=&quot;p-2&quot;&gt;${t.time}&lt;/td&gt;&lt;td class=&quot;p-2 font-semibold ${t.side.includes(&#39;CE&#39;)?&#39;text-emerald-400&#39;:&#39;text-rose-400&#39;}&quot;&gt;${t.side}&lt;/td&gt;&lt;td class=&quot;p-2 font-mono&quot;&gt;₹${t.entry} → ₹${t.exit}&lt;/td&gt;&lt;td class=&quot;p-2&quot;&gt;${t.pts&gt;0?&#39;+&#39;:&#39;&#39;}${t.pts}&lt;/td&gt;&lt;td class=&quot;p-2&quot;&gt;${t.pnl&gt;0?&#39;WIN&#39;:&#39;SL&#39;}&lt;/td&gt;&lt;td class=&quot;p-2 text-right font-bold ${t.pnl&gt;0?&#39;text-emerald-400&#39;:&#39;text-rose-400&#39;}&quot;&gt;${t.pnl&gt;0?&#39;+&#39;:&#39;&#39;}₹${t.pnl.toLocaleString(&#39;en-IN&#39;)}&lt;/td&gt;&lt;/tr&gt;).join('');
-$('btTableWrap').classList.remove('hidden');
+  const rows = [
+    { t:'09:30', side:'CE', en:32, ex:68, res:'WIN' },
+    { t:'10:15', side:'CE', en:29, ex:114, res:'WIN' },
+    { t:'11:05', side:'PE', en:24, ex:20.5, res:'LOSS' },
+    { t:'12:20', side:'CE', en:21, ex:96, res:'WIN' },
+    { t:'13:45', side:'CE', en:18, ex:158, res:'WIN' },
+    { t:'14:30', side:'CE', en:15, ex:215, res:'WIN' }
+  ];
+  let net = 0, wins = 0, gWin = 0, gLoss = 0;
+  document.getElementById('btTbody').innerHTML = rows.map((r, i) => {
+    const pts = +(r.ex - r.en).toFixed(1);
+    const pnl = Math.round(pts * 75);
+    net += pnl;
+    if (pts > 0) { wins++; gWin += pnl; } else { gLoss += Math.abs(pnl); }
+    return `<tr><td>${i+1}</td><td>${r.t}</td><td>${r.side}</td><td>₹${r.en}→₹${r.ex}</td>
+      <td class="${pts>=0?'up':'dn'}">${pts>=0?'+':''}${pts}</td>
+      <td><span class="badge ${pts>=0?'b-green':'b-red'}">${r.res}</span></td>
+      <td class="${pnl>=0?'up':'dn'}">₹${pnl.toLocaleString('en-IN')}</td></tr>`;
+  }).join('');
+  document.getElementById('btTrades').textContent = rows.length;
+  document.getElementById('btWin').textContent = Math.round((wins / rows.length) * 100) + '%';
+  document.getElementById('btPnl').textContent = '+₹' + net.toLocaleString('en-IN');
+  document.getElementById('btPf').textContent = (gLoss ? (gWin / gLoss).toFixed(2) : '9.99');
 }
-function renderExtras() {
-$('domBox').innerHTML = [[0,25800,39607],[0,25750,33120],[0,25700,38118],[21960,25650,13557],[48367,25600,0],[39023,25550,0]].map(([b,p,a]) => &lt;div class=&quot;grid grid-cols-3 px-2 py-1 rounded ${p===25650?&#39;bg-sky-900/50 border border-sky-500/40&#39;:&#39;bg-slate-900/70&#39;}&quot;&gt;&lt;span class=&quot;text-emerald-400&quot;&gt;${b?b.toLocaleString():&#39;—&#39;}&lt;/span&gt;&lt;span class=&quot;text-center font-bold text-white&quot;&gt;${p.toLocaleString()}&lt;/span&gt;&lt;span class=&quot;text-right text-rose-400&quot;&gt;${a?a.toLocaleString():&#39;—&#39;}&lt;/span&gt;&lt;/div&gt;).join('');
-$('heatmapBox').innerHTML = [['RELIANCE',1348.4,1.35,'2.3x'],['HDFCBANK',1785.2,1.12,'1.9x'],['ICICIBANK',1342.8,1.48,'2.1x'],['INFY',1912.0,-0.84,'1.8x'],['SBIN',868.9,1.85,'2.8x'],['TCS',4185.5,-0.62,'1.6x']].map(([s,p,c,v]) => &lt;div class=&quot;p-2 rounded-lg border ${c&gt;=0?&#39;bg-emerald-950/30 border-emerald-500/30&#39;:&#39;bg-rose-950/30 border-rose-500/30&#39;}&quot;&gt;&lt;div class=&quot;flex justify-between font-bold text-white text-[11px]&quot;&gt;&lt;span&gt;${s}&lt;/span&gt;&lt;span class=&quot;text-amber-300&quot;&gt;${v}&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;flex justify-between mt-1 text-[11px]&quot;&gt;&lt;span&gt;₹${p}&lt;/span&gt;&lt;span class=&quot;${c&gt;=0?&#39;text-emerald-400&#39;:&#39;text-rose-400&#39;}&quot;&gt;${c&gt;=0?&#39;+&#39;:&#39;&#39;}${c}%&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;).join('');
+function clearBacktest() {
+  document.getElementById('btTbody').innerHTML = '';
+  document.getElementById('btTrades').textContent = '0';
+  document.getElementById('btWin').textContent = '0%';
+  document.getElementById('btPnl').textContent = '₹0';
+  document.getElementById('btPf').textContent = '0.00';
 }
-$('menuBtn').onclick = () => $('navMenu').classList.toggle('hidden');
-document.querySelectorAll('.nav-tab').forEach(b => b.onclick = () => { const t = b.dataset.tab; ['chartSec','backtestSec','signalsSec','marketSec'].forEach(id => $(id).classList.toggle('hidden', t !== 'all' && t !== id)); document.querySelectorAll('.nav-tab').forEach(x => x.className = 'nav-tab px-3 py-1.5 rounded-lg text-xs ' + (x=b?'bg-sky-600 text-white font-medium':'bg-slate-800 text-slate-300')); if (t === 'all' || t === 'chartSec') drawChart(); });
-document.querySelectorAll('.tf-btn').forEach(b => b.onclick = () => { S.tf = b.dataset.tf; S.candles = genCandles(S.indices.find(i=>i.name=S.sym).price, 90); document.querySelectorAll('.tf-btn').forEach(x => x.className = 'tf-btn px-2.5 py-1 rounded ' + (x=b?'bg-sky-600 text-white font-semibold':'bg-slate-800 text-slate-300')); updateTitle(); drawChart(); });
-$('candleTypeSel').onchange = e => { S.candleType = e.target.value; updateTitle(); drawChart(); };
-$('fpToggleBtn').onclick = () => { S.footprint = !S.footprint; $('fpToggleBtn').textContent = Footprint: ${S.footprint?&#39;ON&#39;:&#39;OFF&#39;}; drawChart(); };
-$('emaToggleBtn').onclick = () => { S.ema = !S.ema; $('emaToggleBtn').textContent = EMA 20: ${S.ema?&#39;ON&#39;:&#39;OFF&#39;}; drawChart(); };
-$('zoomInBtn').onclick = () => { S.zoom = Math.min(3, S.zoom + 0.45); drawChart(); };
-$('zoomOutBtn').onclick = () => { S.zoom = Math.max(0.6, S.zoom - 0.45); drawChart(); };
-$('runBtBtn').onclick = runBacktest;
-$('clearBtBtn').onclick = () => { (&#39;btTableWrap&#39;).classList.add(&#39;hidden&#39;); [&#39;btTrades&#39;,&#39;btWin&#39;,&#39;btPnl&#39;,&#39;btPf&#39;,&#39;btDd&#39;].forEach((id,i)=&gt;(id).textContent=['0','0%','₹0','0.00','₹0'][i]); };
-$('budgetInp').oninput = e => { S.budget = Math.max(1500, +e.target.value \vert{}\vert{} 3000); $('capBadge').textContent = Cap: ₹${S.budget.toLocaleString(&#39;en-IN&#39;)} OTM; renderSignals(); };
-let dragX = null; $('chartCanvas').onpointerdown = e => { dragX = e.clientX; }; window.onpointerup = () => { dragX = null; };
-$('chartCanvas').onpointermove = e => { if (dragX ! null) { const dx = e.clientX - dragX; if (Math.abs(dx) > 12) { S.offset = Math.max(0, Math.min(60, S.offset + (dx > 0 ? 2 : -2))); dragX = e.clientX; drawChart(); } } };
-window.onload = () => { S.candles = genCandles(25650.73, 90); renderIndices(); renderAllLogic(); renderSignals(); renderExtras(); runBacktest(); drawChart(); setInterval(() => { $('clockEl').textContent = new Date().toLocaleTimeString('en-IN', { hour12:true }) + ' IST'; S.indices.forEach(i => { i.price = +(i.price + (Math.random()-0.49)*3.5).toFixed(2); }); const last = S.candles[S.candles.length-1]; last.c = +(last.c + (Math.random()-0.49)*4).toFixed(1); last.h = Math.max(last.h, last.c); last.l = Math.min(last.l, last.c); S.signals[7].exit = Math.max(18, +(S.signals[7].exit + (Math.random()-0.48)*1.2).toFixed(1)); $('activeSetupLtp').textContent = ₹${(S.signals[7].exit + 6.5).toFixed(2)} (+85 Tgt); renderIndices(); renderSignals(); drawChart(); }, 2000); };
-window.onresize = drawChart;
+
+function renderLeaderboard() {
+  const leaders = [
+    { r:'🥇 1', name:'AlphaScalper_IN', acc:'88%', best:'+485 pts', pnl:'+₹1,84,500' },
+    { r:'🥈 2', name:'NiftyGammaPro',   acc:'84%', best:'+320 pts', pnl:'+₹1,42,200' },
+    { r:'🥉 3', name:'OrderflowKing',   acc:'81%', best:'+210 pts', pnl:'+₹96,800' },
+    { r:'4',    name:'Furqan_Desk',     acc:'79%', best:'+140 pts', pnl:'+₹74,250' }
+  ];
+  document.getElementById('leaderboardTbody').innerHTML = leaders.map(l => `<tr>
+    <td><strong>${l.r}</strong></td><td>${l.name}</td><td>${l.acc}</td>
+    <td class="up">${l.best}</td><td class="up"><strong>${l.pnl}</strong></td>
+  </tr>`).join('');
+}
+
+// === UI CONTROLS & INTERACTION ===
+function switchTab(tab, fromDrawer = false) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  document.querySelectorAll('.sec-all').forEach(el => {
+    el.classList.toggle('hidden', tab !== 'all' && !el.classList.contains('sec-' + tab));
+  });
+  if (fromDrawer) toggleDrawer(false);
+  if (tab === 'all' || tab === 'chart') setTimeout(drawChart, 40);
+}
+function toggleDrawer(open) {
+  document.getElementById('menuDrawer').classList.toggle('open', open);
+  document.getElementById('drawerBackdrop').classList.toggle('open', open);
+}
+function setTF(tf, btn) {
+  state.tf = tf;
+  document.querySelectorAll('#tfBtns .chip').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  generateCandles(75);
+  updateChartTitle(); drawChart();
+}
+function setCandleType(t) { state.candleType = t; updateChartTitle(); drawChart(); }
+function toggleFootprint() {
+  state.showFootprint = !state.showFootprint;
+  const b = document.getElementById('fpToggleBtn');
+  b.textContent = `Footprint: ${state.showFootprint ? 'ON' : 'OFF'}`;
+  b.classList.toggle('active', state.showFootprint);
+  drawChart();
+}
+function toggleEMA() {
+  state.showEMA = !state.showEMA;
+  const b = document.getElementById('emaToggleBtn');
+  b.textContent = `EMA 20: ${state.showEMA ? 'ON' : 'OFF'}`;
+  b.classList.toggle('active', state.showEMA);
+  drawChart();
+}
+function zoomChart(f) { state.zoom = Math.max(0.6, Math.min(4.2, state.zoom * f)); drawChart(); }
+function resetPan() { state.panOffset = 0; state.zoom = 1.0; drawChart(); }
+function updateChartTitle() {
+  const names = { standard:'Standard Candles', heikin:'Heikin Ashi', hollow:'Hollow Candles', ohlc:'OHLC Bars', area:'Area Line' };
+  document.getElementById('chartHeading').textContent = `🕯️ NIFTY 50 — ${state.tf} (${names[state.candleType]})`;
+}
+
+// === LIVE TICK SIMULATION & INIT ===
+function liveTick() {
+  const last = state.candles[state.candles.length - 1];
+  const diff = (Math.random() - 0.48) * 3.2;
+  last.c = +(last.c + diff).toFixed(1);
+  if (last.c > last.h) last.h = last.c;
+  if (last.c < last.l) last.l = last.c;
+  last.delta += Math.round((Math.random() - 0.46) * 45);
+  state.spot = last.c;
+
+  const chgPct = (((state.spot - 25525) / 25525) * 100).toFixed(2);
+  document.getElementById('liveLtp').textContent = `NIFTY ${state.spot.toLocaleString('en-IN')} (${chgPct>=0?'+':''}${chgPct}%)`;
+  document.getElementById('kpiSpot').textContent = state.spot.toLocaleString('en-IN');
+  document.getElementById('istClock').textContent = new Date().toLocaleTimeString('en-IN', { hour12:false }) + ' IST';
+  drawChart();
+  renderDOM();
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  try {
+    document.getElementById('openMenuBtn').onclick = () => toggleDrawer(true);
+    document.getElementById('closeMenuBtn').onclick = () => toggleDrawer(false);
+    document.getElementById('drawerBackdrop').onclick = () => toggleDrawer(false);
+
+    const c = document.getElementById('marketCanvas');
+    c.addEventListener('pointerdown', e => { state.isDragging = true; state.dragStartX = e.clientX; });
+    window.addEventListener('pointerup', () => { state.isDragging = false; });
+    c.addEventListener('pointermove', e => {
+      if (!state.isDragging) return;
+      const dx = e.clientX - state.dragStartX;
+      state.dragStartX = e.clientX;
+      state.panOffset += dx / (16 * state.zoom);
+      drawChart();
+    });
+    window.addEventListener('resize', drawChart);
+
+    generateCandles(75);
+    renderSignals();
+    renderOptionChain();
+    renderBulkOrders();
+    renderDOM();
+    renderHeatmap();
+    renderLeaderboard();
+    runBacktest();
+    drawChart();
+
+    setInterval(liveTick, 1500);
+    setInterval(renderOptionChain, 4000);
+  } catch (err) {
+    console.error('Init Error:', err);
+  }
+});
 </script>
 </body>
 </html>
+
+  
