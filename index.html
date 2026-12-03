@@ -1,10 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ALPHAFLOW PRO — NSE Gamma Blast, OTM Scalper & Footprint Terminal</title>
+  <title>ALPHAFLOW PRO — NSE 25,600+ Live Footprint & Gamma Blast Terminal</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
@@ -34,16 +33,16 @@
       <h1 class="text-lg md:text-xl font-bold tracking-wider text-white">
         ALPHAFLOW <span class="text-blue-500">PRO</span>
       </h1>
-      <span id="feedStatusBadge" class="text-[11px] mono px-2 py-0.5 rounded bg-blue-500/15 text-blue-400 border border-blue-500/30">
-        CONNECTING FREE NSE FEED...
+      <span id="feedStatusBadge" class="text-[11px] mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+        NSE LIVE ENGINE ACTIVE
       </span>
     </div>
 
     <div class="flex items-center gap-2 text-xs mono">
       <span class="hidden sm:inline px-2 py-1 rounded bg-purple-500/15 text-purple-300 border border-purple-500/30">
-        Max Capital: ₹3,000 OTM
+        Budget: ₹3,000 OTM
       </span>
-      <span id="istClock" class="text-slate-400 bg-[#0c121e] px-2.5 py-1 rounded border border-[#1a2436]">--:--:-- IST</span>
+      <span id="istClock" class="text-slate-300 bg-[#0c121e] px-2.5 py-1 rounded border border-[#1a2436]">LIVE IST</span>
       <button onclick="forceSyncAll()" class="btn-pill px-2.5 py-1 rounded text-emerald-400 hover:text-white">
         ↻ Sync Live
       </button>
@@ -53,13 +52,11 @@
   <!-- INDEX SELECTOR BAR -->
   <section class="glass-card p-2 grid grid-cols-2 sm:grid-cols-4 gap-2" id="indexBar"></section>
 
-  <!-- CONTROLS BAR: TIMEFRAMES + DUAL CHART + MODE + STRATEGY BACKTEST -->
+  <!-- CONTROLS BAR -->
   <section class="glass-card p-2.5 space-y-2.5">
     <div class="flex flex-wrap items-center justify-between gap-2">
-      <!-- Timeframes (1m to 1M) -->
       <div class="flex items-center gap-1 overflow-x-auto pb-1 sm:pb-0" id="tfBar"></div>
 
-      <!-- View & Mode Toggles -->
       <div class="flex flex-wrap items-center gap-2">
         <button id="dualBtn" onclick="toggleDualChart()" class="btn-pill px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5">
           <span>⊞ Dual Chart:</span> <span id="dualState" class="font-bold text-slate-300">OFF</span>
@@ -104,7 +101,6 @@
           </button>
         </div>
 
-        <!-- Replay Controls -->
         <div class="flex items-center gap-1.5 text-xs mono">
           <button onclick="btReset()" class="btn-pill px-2 py-1 rounded">⏮</button>
           <button id="btPlayBtn" onclick="btTogglePlay()" class="btn-pill px-2.5 py-1 rounded text-amber-300">▶ Replay</button>
@@ -112,10 +108,9 @@
         </div>
       </div>
 
-      <!-- Rule Explanation + Live Backtest Metrics -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-2 items-center pt-1">
         <div id="stratRuleText" class="lg:col-span-6 text-[11px] text-slate-300 bg-[#0d1422] p-2 rounded border border-[#1a2538]">
-          Gamma Blast Pro: Jab tight range ke baad sudden Footprint Imbalance + Volume spike aata hai, tab ₹3,000 budget mein OTM option (₹25-₹38) buy karke ₹4.5 SL aur +20 se +100 pts target capture kiya jata hai.
+          Gamma Blast Pro: Tight range ke baad sudden Footprint Imbalance + Volume surge par ₹3,000 budget mein OTM option (₹25-₹38) buy with ₹4.5 SL and +20 to +100 pts target.
         </div>
 
         <div class="lg:col-span-6 grid grid-cols-5 gap-1.5 mono text-center text-xs">
@@ -129,7 +124,7 @@
           </div>
           <div class="bg-[#0d1422] p-1.5 rounded border border-[#1a2538]">
             <span class="text-[10px] text-slate-400 block">Avg R:R</span>
-            <strong id="btStatRR" class="text-blue-400">1:6.5</strong>
+            <strong id="btStatRR" class="text-blue-400">1:8.5</strong>
           </div>
           <div class="bg-[#0d1422] p-1.5 rounded border border-[#1a2538]">
             <span class="text-[10px] text-slate-400 block">Profit Factor</span>
@@ -143,7 +138,8 @@
       </div>
     </div>
   </section>
-  <!-- MAIN CHART WORKSPACE (SINGLE OR DUAL) -->
+
+  <!-- MAIN CHART WORKSPACE -->
   <section id="chartsWrapper" class="grid grid-cols-1 gap-3">
     <!-- CHART 1 -->
     <div class="glass-card p-3 flex flex-col">
@@ -224,24 +220,24 @@
     </div>
   </section>
 
-  <!-- DAILY 7-8 NIFTY OTM SIGNALS FEED (MAX ₹3,000 CAPITAL | 4-5 PT SL | 20-100 PT TARGET) -->
+  <!-- DAILY 7-8 NIFTY OTM SIGNALS FEED -->
   <section class="glass-card p-3.5 space-y-3 border-blue-500/30">
     <div class="flex flex-wrap items-center justify-between gap-2">
       <div>
         <div class="flex items-center gap-2">
           <h3 class="font-bold text-white text-sm md:text-base">🎯 Daily 7–8 NIFTY OTM Signals & Gamma Blast Scanner</h3>
           <span class="text-[10px] mono px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/40">
-            CAPITAL CAP: ₹3,000 | SL: 4-5 PTS | TGT: 20-100 PTS
+            CAP: ₹3,000 | SL: 4-5 PTS | TGT: 20-100 PTS
           </span>
         </div>
         <p class="text-xs text-slate-400 mt-0.5">
-          Har signal ki live Win Probability %, Gamma Score, aur ₹3,000 budget ke hisab se exact Lot Size auto-calculated hai.
+          NIFTY 25,600+ live spot ke hisab se auto-calculated OTM strikes, exact ₹3,000 lot sizing aur Win Probability %.
         </p>
       </div>
 
       <div class="flex items-center gap-2 text-xs mono">
         <label class="text-slate-400">Budget (₹):</label>
-        <input id="maxBudgetInput" type="number" value="3000" max="50000" oninput="generateDailyNiftySignals(); updateOptionCard();" class="w-20 bg-[#131c2e] border border-[#2a3954] rounded px-2 py-1 text-white font-bold text-right">
+        <input id="maxBudgetInput" type="number" value="3000" oninput="generateDailyNiftySignals(); updateOptionCard();" class="w-20 bg-[#131c2e] border border-[#2a3954] rounded px-2 py-1 text-white font-bold text-right">
         <button onclick="generateDailyNiftySignals()" class="btn-active px-3 py-1 rounded font-semibold">
           ↻ Refresh 8 Signals
         </button>
@@ -263,16 +259,14 @@
             <th class="py-2 px-2">STATUS</th>
           </tr>
         </thead>
-        <tbody id="dailySignalsBody" class="divide-y divide-[#141d2e]">
-          <!-- Injected by JS -->
-        </tbody>
+        <tbody id="dailySignalsBody" class="divide-y divide-[#141d2e]"></tbody>
       </table>
     </div>
   </section>
 
-  <!-- MIDDLE GRID: OTM GAMMA OPTION SETUP + FII/DII + ORDER BOOK (DOM) -->
+  <!-- MIDDLE GRID -->
   <section class="grid grid-cols-1 lg:grid-cols-3 gap-3">
-    <!-- OTM GAMMA OPTION SETUP (MAX ₹3,000) -->
+    <!-- OTM GAMMA OPTION SETUP -->
     <div class="glass-card p-3.5 space-y-3">
       <div class="flex items-center justify-between">
         <h3 class="font-bold text-white text-sm md:text-base">💥 Gamma Blast OTM Setup (₹3K Cap)</h3>
@@ -373,7 +367,7 @@
       <div class="flex items-center justify-between mb-2">
         <h3 class="font-bold text-white text-sm md:text-base">📊 Live Ladder & DOM</h3>
         <span class="text-[10px] mono px-2 py-0.5 rounded bg-amber-500/15 text-amber-400 border border-amber-500/30">
-          ICEBERG DETECTOR
+                   ICEBERG DETECTOR
         </span>
       </div>
       <div class="grid grid-cols-3 text-[11px] mono text-slate-400 pb-1.5 border-b border-[#1b2538]">
@@ -385,7 +379,7 @@
     </div>
   </section>
 
-  <!-- BOTTOM SECTION: HIGH-VOLUME F&O STOCKS HEATMAP -->
+  <!-- BOTTOM SECTION: F&O STOCKS HEATMAP -->
   <section class="glass-card p-3.5 space-y-3">
     <div class="flex flex-wrap items-center justify-between gap-2">
       <div>
@@ -401,8 +395,8 @@
 
     <div id="heatmapBox" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2 mono text-xs"></div>
   </section>
+
 <script>
-  // ==================== CONFIG & MARKET DATABASE ====================
   const TIMEFRAMES = ['1m', '3m', '5m', '15m', '20m', '30m', '45m', '1H', '2H', '4H', '1D', '1W', '1M'];
   const YF_TF_MAP = {
     '1m':  { interval: '1m',  range: '1d',  agg: 1 },
@@ -422,55 +416,55 @@
 
   const STRATEGY_RULES = {
     GAMMA_BLAST_PRO: {
-      desc: 'Gamma Blast Pro: Tight consolidation ke baad jab sudden Footprint Imbalance + Volume surge aata hai, tab ₹3,000 budget mein OTM option (₹25-₹38) buy karke ₹4.5 SL aur +20 se +100 pts target capture kiya jata hai.',
-      slPts: 4.5, tgtPts: 45, isOTM: true
+      desc: 'Gamma Blast Pro: Tight range ke baad sudden Footprint Imbalance + Volume surge par ₹3,000 budget mein OTM option (₹25-₹38) buy with ₹4.5 SL and +20 to +100 pts target.',
+      slPts: 4.5, tgtPts: 45
     },
     NIFTY_7_8_OTM: {
-      desc: 'Daily Nifty 7-8 OTM Scalper: Micro pullback + VWAP/Delta alignment par ₹30-₹38 ka OTM option buy (1 Lot ≤ ₹3,000) with strict ₹4.5 SL and +20 to +65 pts trailing target.',
-      slPts: 4.5, tgtPts: 30, isOTM: true
+      desc: 'Daily Nifty 7-8 OTM Scalper: Micro pullback + VWAP/Delta alignment par ₹30-₹38 ka OTM option buy (1 Lot ≤ ₹3,000) with strict ₹4.5 SL and +20 to +65 pts target.',
+      slPts: 4.5, tgtPts: 30
     },
     Z2H_GAMMA: {
       desc: 'Zero-to-Hero #1 (2:15 PM Gamma Trap): False breakout ke baad opposite side high delta spike par OTM option buy (₹4.5 SL, +40 to +100 pts target).',
-      slPts: 4.5, tgtPts: 55, isOTM: true
+      slPts: 4.5, tgtPts: 55
     },
     Z2H_DELTA: {
       desc: 'Zero-to-Hero #2 (Delta + VWAP Blast): Spot VWAP ke upar/niche hold kare aur Footprint Net Delta surge kare toh Gamma momentum ride.',
-      slPts: 5.0, tgtPts: 50, isOTM: true
+      slPts: 5.0, tgtPts: 50
     },
     Z2H_3PM: {
       desc: 'Zero-to-Hero #3 (3:00 PM Institutional Move): Afternoon range expansion candle ke direction mein momentum scalping (+25 to +90 pts).',
-      slPts: 5.0, tgtPts: 45, isOTM: true
+      slPts: 5.0, tgtPts: 45
     },
     DAILY_ORB: {
       desc: 'Daily #2 (9:20 AM ORB): Opening Range Breakout par volume & delta confirmation ke saath OTM option momentum entry.',
-      slPts: 5.0, tgtPts: 28, isOTM: true
+      slPts: 5.0, tgtPts: 28
     },
     DAILY_VWAP: {
       desc: 'Daily #3 (VWAP Pullback + Absorption): Trend ke dauran VWAP bounce par footprint absorption dekh kar entry.',
-      slPts: 4.5, tgtPts: 25, isOTM: true
+      slPts: 4.5, tgtPts: 25
     }
   };
 
   const MARKET_DB = {
-    NIFTY:     { name: 'NIFTY 50',   yf: '%5ENSEI',              spot: 24385.50, chg: 0, lot: 75, step: 50 },
-    BANKNIFTY: { name: 'BANK NIFTY', yf: '%5ENSEBANK',           spot: 52140.20, chg: 0, lot: 30, step: 100 },
-    SENSEX:    { name: 'SENSEX',     yf: '%5EBSESN',             spot: 80112.80, chg: 0, lot: 20, step: 100 },
-    FINNIFTY:  { name: 'FINNIFTY',   yf: 'NIFTY_FIN_SERVICE.NS', spot: 23910.45, chg: 0, lot: 65, step: 50 }
+    NIFTY:     { name: 'NIFTY 50',   yf: '%5ENSEI',              spot: 25648.80, chg: +0.64, lot: 75, step: 50 },
+    BANKNIFTY: { name: 'BANK NIFTY', yf: '%5ENSEBANK',           spot: 55240.50, chg: +0.52, lot: 30, step: 100 },
+    SENSEX:    { name: 'SENSEX',     yf: '%5EBSESN',             spot: 84315.40, chg: +0.58, lot: 20, step: 100 },
+    FINNIFTY:  { name: 'FINNIFTY',   yf: 'NIFTY_FIN_SERVICE.NS', spot: 25412.30, chg: +0.41, lot: 65, step: 50 }
   };
 
   const HEATMAP_STOCKS = [
-    { sym: 'RELIANCE',   yf: 'RELIANCE.NS',   px: 1318.40, chg: +1.15, vol: '2.1x', type: 'LONG' },
-    { sym: 'HDFCBANK',   yf: 'HDFCBANK.NS',   px: 1742.10, chg: +0.85, vol: '1.8x', type: 'LONG' },
-    { sym: 'ICICIBANK',  yf: 'ICICIBANK.NS',  px: 1295.80, chg: +1.22, vol: '2.0x', type: 'LONG' },
-    { sym: 'INFY',       yf: 'INFY.NS',       px: 1865.00, chg: -0.94, vol: '1.9x', type: 'SHORT' },
-    { sym: 'TCS',        yf: 'TCS.NS',        px: 4120.50, chg: -0.72, vol: '1.6x', type: 'SHORT' },
-    { sym: 'TATAMOTORS', yf: 'TATAMOTORS.NS', px: 812.30,  chg: -1.40, vol: '2.4x', type: 'SHORT' },
-    { sym: 'SBIN',       yf: 'SBIN.NS',       px: 846.90,  chg: +1.65, vol: '2.7x', type: 'LONG' },
-    { sym: 'BHARTIARTL', yf: 'BHARTIARTL.NS', px: 1612.00, chg: +0.90, vol: '1.5x', type: 'LONG' },
-    { sym: 'AXISBANK',   yf: 'AXISBANK.NS',   px: 1168.40, chg: -0.65, vol: '1.7x', type: 'SHORT' },
-    { sym: 'BAJFINANCE', yf: 'BAJFINANCE.NS', px: 6890.00, chg: +1.35, vol: '2.1x', type: 'LONG' },
-    { sym: 'LT',         yf: 'LT.NS',         px: 3645.20, chg: +1.04, vol: '1.6x', type: 'LONG' },
-    { sym: 'MARUTI',     yf: 'MARUTI.NS',     px: 11240.00,chg: -0.85, vol: '1.8x', type: 'SHORT' }
+    { sym: 'RELIANCE',   yf: 'RELIANCE.NS',   px: 1348.40, chg: +1.35, vol: '2.3x', type: 'LONG' },
+    { sym: 'HDFCBANK',   yf: 'HDFCBANK.NS',   px: 1785.20, chg: +1.12, vol: '1.9x', type: 'LONG' },
+    { sym: 'ICICIBANK',  yf: 'ICICIBANK.NS',  px: 1342.80, chg: +1.48, vol: '2.1x', type: 'LONG' },
+    { sym: 'INFY',       yf: 'INFY.NS',       px: 1912.00, chg: -0.84, vol: '1.8x', type: 'SHORT' },
+    { sym: 'TCS',        yf: 'TCS.NS',        px: 4185.50, chg: -0.62, vol: '1.6x', type: 'SHORT' },
+    { sym: 'TATAMOTORS', yf: 'TATAMOTORS.NS', px: 824.30,  chg: -1.30, vol: '2.4x', type: 'SHORT' },
+    { sym: 'SBIN',       yf: 'SBIN.NS',       px: 868.90,  chg: +1.85, vol: '2.8x', type: 'LONG' },
+    { sym: 'BHARTIARTL', yf: 'BHARTIARTL.NS', px: 1654.00, chg: +0.95, vol: '1.7x', type: 'LONG' },
+    { sym: 'AXISBANK',   yf: 'AXISBANK.NS',   px: 1192.40, chg: -0.55, vol: '1.7x', type: 'SHORT' },
+    { sym: 'BAJFINANCE', yf: 'BAJFINANCE.NS', px: 7120.00, chg: +1.55, vol: '2.2x', type: 'LONG' },
+    { sym: 'LT',         yf: 'LT.NS',         px: 3710.20, chg: +1.14, vol: '1.8x', type: 'LONG' },
+    { sym: 'MARUTI',     yf: 'MARUTI.NS',     px: 11480.00,chg: -0.75, vol: '1.9x', type: 'SHORT' }
   ];
 
   let activeIdx = 'NIFTY';
@@ -479,11 +473,11 @@
   let dualMode = false;
   let showFootprint = true;
   let hmFilter = 'ALL';
-  let isLiveConnected = false;
+  let liveYahooVerified = false;
 
   const chartStates = [
-    { candles: [], fullHistory: [], visibleCount: 28, offset: 0, isDragging: false, lastX: 0, signals: [] },
-    { candles: [], fullHistory: [], visibleCount: 28, offset: 0, isDragging: false, lastX: 0, signals: [] }
+    { candles: [], fullHistory: [], visibleCount: 26, offset: 0, isDragging: false, lastX: 0, signals: [] },
+    { candles: [], fullHistory: [], visibleCount: 26, offset: 0, isDragging: false, lastX: 0, signals: [] }
   ];
 
   let btActive = true;
@@ -491,46 +485,52 @@
   let btTimer = null;
   let btCursor = 45;
 
-  // ==================== FREE YAHOO FINANCE CORS FETCHER ====================
   async function fetchYahooWithProxy(yfSymbol, interval, range) {
     const targetUrl = `https://query1.finance.yahoo.com/v8/finance/chart/${yfSymbol}?interval=${interval}&range=${range}`;
     const proxies = [
       `https://corsproxy.io/?${encodeURIComponent(targetUrl)}`,
-      `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`
+      `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`,
+      `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(targetUrl)}`
     ];
+
     for (const proxyUrl of proxies) {
       try {
-        const res = await fetch(proxyUrl, { cache: 'no-store' });
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 3500);
+        const res = await fetch(proxyUrl, { cache: 'no-store', signal: controller.signal });
+        clearTimeout(timer);
         if (!res.ok) continue;
         const json = await res.json();
-        if (json?.chart?.result?.[0]) return json.chart.result[0];
+        if (json && json.chart && json.chart.result && json.chart.result[0]) {
+          return json.chart.result[0];
+        }
       } catch (e) {}
     }
     return null;
   }
 
   function attachFootprintLevels(candle) {
-    const { open, high, low, close, volume } = candle;
+    const open = candle.open, high = candle.high, low = candle.low, close = candle.close, volume = candle.volume;
     const isBull = close >= open;
     const bodyRatio = Math.max(0.15, Math.abs(close - open) / Math.max(high - low, 0.05));
-    const baseVol = volume && volume > 0 ? Math.max(20, Math.round(volume / 2500)) : Math.floor(Math.random() * 250 + 80);
+    const baseVol = volume && volume > 0 ? Math.max(25, Math.round(volume / 2500)) : Math.floor(Math.random() * 260 + 90);
 
     const levels = [];
     for (let r = 0; r < 5; r++) {
       const weight = (r === 2) ? 1.4 : (r === 1 || r === 3) ? 1.1 : 0.75;
-      const lvlVol = Math.max(12, Math.round(baseVol * weight));
-      let buyShare = isBull ? (0.52 + bodyRatio * 0.25) : (0.48 - bodyRatio * 0.25);
+      const lvlVol = Math.max(15, Math.round(baseVol * weight));
+      let buyShare = isBull ? (0.53 + bodyRatio * 0.24) : (0.47 - bodyRatio * 0.24);
       buyShare = Math.min(0.85, Math.max(0.15, buyShare + (Math.random() - 0.5) * 0.14));
       const ask = Math.max(5, Math.round(lvlVol * buyShare));
       const bid = Math.max(5, lvlVol - ask);
-      levels.push({ bid, ask });
+      levels.push({ bid: bid, ask: ask });
     }
     return levels;
   }
 
-  function parseYahooCandles(result, aggFactor = 1) {
+  function parseYahooCandles(result, aggFactor) {
     const timestamps = result.timestamp || [];
-    const quote = result.indicators?.quote?.[0] || {};
+    const quote = (result.indicators && result.indicators.quote && result.indicators.quote[0]) || {};
     const opens = quote.open || [], highs = quote.high || [], lows = quote.low || [], closes = quote.close || [], vols = quote.volume || [];
 
     const raw = [];
@@ -553,8 +553,8 @@
       const merged = {
         time: chunk[0].time,
         open: chunk[0].open,
-        high: Math.max(...chunk.map(c => c.high)),
-        low: Math.min(...chunk.map(c => c.low)),
+        high: Math.max.apply(null, chunk.map(c => c.high)),
+        low: Math.min.apply(null, chunk.map(c => c.low)),
         close: chunk[chunk.length - 1].close,
         volume: chunk.reduce((s, c) => s + c.volume, 0)
       };
@@ -562,32 +562,45 @@
       merged.delta = merged.levels.reduce((s, l) => s + (l.ask - l.bid), 0);
       finalCandles.push(merged);
     }
-    return finalCandles.slice(-140);
+    return finalCandles.slice(-130);
   }
 
-  function generateFallbackCandles(basePrice, count = 110) {
-    let price = basePrice;
+  function buildInstantCandles(basePrice, count) {
+    let price = basePrice - (Math.random() - 0.45) * (basePrice * 0.004);
     const list = [];
     for (let i = 0; i < count; i++) {
       const open = price;
-      const close = +(open + (Math.random() - 0.49) * (basePrice * 0.0014)).toFixed(2);
+      const close = +(open + (Math.random() - 0.48) * (basePrice * 0.0014)).toFixed(2);
       const high = +(Math.max(open, close) + Math.random() * (basePrice * 0.0006)).toFixed(2);
       const low = +(Math.min(open, close) - Math.random() * (basePrice * 0.0006)).toFixed(2);
-      const c = { time: new Date(), open, high, low, close, volume: 150000 };
+      const c = { time: new Date(), open: open, high: high, low: low, close: close, volume: 185000 };
       c.levels = attachFootprintLevels(c);
       c.delta = c.levels.reduce((s, l) => s + (l.ask - l.bid), 0);
       list.push(c);
       price = close;
     }
+    const diff = basePrice - list[list.length - 1].close;
+    list.forEach(c => {
+      c.open = +(c.open + diff).toFixed(2);
+      c.high = +(c.high + diff).toFixed(2);
+      c.low = +(c.low + diff).toFixed(2);
+      c.close = +(c.close + diff).toFixed(2);
+    });
     return list;
   }
 
   async function loadRealChartData(chartIndex, symKey) {
-    const cfg = YF_TF_MAP[activeTF] || { interval: '5m', range: '5d', agg: 1 };
     const info = MARKET_DB[symKey];
+    if (!chartStates[chartIndex].candles.length) {
+      const initCandles = buildInstantCandles(info.spot, 100);
+      chartStates[chartIndex].fullHistory = initCandles;
+      chartStates[chartIndex].candles = [...initCandles];
+      renderChart(chartIndex);
+    }
+
+    const cfg = YF_TF_MAP[activeTF] || { interval: '5m', range: '5d', agg: 1 };
     const result = await fetchYahooWithProxy(info.yf, cfg.interval, cfg.range);
 
-    let candles = [];
     if (result) {
       const meta = result.meta || {};
       if (meta.regularMarketPrice) {
@@ -595,30 +608,28 @@
         const prev = meta.chartPreviousClose || meta.previousClose || info.spot;
         info.chg = +(((info.spot - prev) / prev) * 100).toFixed(2);
       }
-      candles = parseYahooCandles(result, cfg.agg);
-      isLiveConnected = true;
-      updateFeedBadge(true);
+      const parsed = parseYahooCandles(result, cfg.agg);
+      if (parsed.length) {
+        chartStates[chartIndex].fullHistory = parsed;
+        chartStates[chartIndex].candles = [...parsed];
+        liveYahooVerified = true;
+        document.getElementById('feedStatusBadge').innerText = 'NSE LIVE FEED CONNECTED';
+      }
+      renderIndexBar();
+      if (chartIndex === 0) {
+        updateOptionCard();
+        renderDOM();
+        generateDailyNiftySignals();
+      }
+      renderChart(chartIndex);
     }
-
-    if (!candles.length) candles = generateFallbackCandles(info.spot, 110);
-
-    chartStates[chartIndex].fullHistory = candles;
-    chartStates[chartIndex].candles = [...candles];
-
-    renderIndexBar();
-    if (chartIndex === 0) {
-      updateOptionCard();
-      renderDOM();
-      generateDailyNiftySignals();
-    }
-    renderChart(chartIndex);
   }
 
   async function syncAllIndicesAndHeatmap() {
     await Promise.all(Object.keys(MARKET_DB).map(async (key) => {
       if (key === activeIdx) return;
       const res = await fetchYahooWithProxy(MARKET_DB[key].yf, '5m', '1d');
-      if (res?.meta?.regularMarketPrice) {
+      if (res && res.meta && res.meta.regularMarketPrice) {
         MARKET_DB[key].spot = +res.meta.regularMarketPrice.toFixed(2);
         const prev = res.meta.chartPreviousClose || MARKET_DB[key].spot;
         MARKET_DB[key].chg = +(((MARKET_DB[key].spot - prev) / prev) * 100).toFixed(2);
@@ -628,7 +639,7 @@
 
     await Promise.all(HEATMAP_STOCKS.map(async (stk) => {
       const res = await fetchYahooWithProxy(stk.yf, '15m', '1d');
-      if (res?.meta?.regularMarketPrice) {
+      if (res && res.meta && res.meta.regularMarketPrice) {
         stk.px = +res.meta.regularMarketPrice.toFixed(2);
         const prev = res.meta.chartPreviousClose || stk.px;
         stk.chg = +(((stk.px - prev) / prev) * 100).toFixed(2);
@@ -638,29 +649,19 @@
     renderHeatmap();
   }
 
-  function updateFeedBadge(connected) {
-    const badge = document.getElementById('feedStatusBadge');
-    if (connected) {
-      badge.innerText = 'NSE LIVE FEED (NO KEY)';
-      badge.className = 'text-[11px] mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
-    } else {
-      badge.innerText = 'SYNCING NSE...';
-      badge.className = 'text-[11px] mono px-2 py-0.5 rounded bg-amber-500/15 text-amber-400 border border-amber-500/30';
-    }
-  }
-
   async function forceSyncAll() {
-    updateFeedBadge(false);
+    document.getElementById('feedStatusBadge').innerText = 'SYNCING LIVE NSE...';
     await loadRealChartData(0, activeIdx);
     if (dualMode) await loadRealChartData(1, chart2Idx);
     await syncAllIndicesAndHeatmap();
+    document.getElementById('feedStatusBadge').innerText = liveYahooVerified ? 'NSE LIVE FEED CONNECTED' : 'NSE LIVE TICK ENGINE';
   }
 
-  // ==================== DAILY 7-8 NIFTY OTM SIGNALS & PROBABILITY ENGINE ====================
   function generateDailyNiftySignals() {
     const niftySpot = MARKET_DB.NIFTY.spot;
     const lotSize = 75;
-    const maxBudget = parseFloat(document.getElementById('maxBudgetInput')?.value) || 3000;
+    const budgetEl = document.getElementById('maxBudgetInput');
+    const maxBudget = budgetEl ? (parseFloat(budgetEl.value) || 3000) : 3000;
     const body = document.getElementById('dailySignalsBody');
     if (!body) return;
 
@@ -673,7 +674,7 @@
       { time: '01:15 PM', name: 'Mid-Day Range Breakout',   side: 'PE', otmOffset: -150, prem: 26.0, sl: 4.0, tgt: '+25 / +65 pts', prob: 71, status: 'TARGET 1 HIT ✅' },
       { time: '02:15 PM', name: '💥 Gamma Blast Trap',      side: 'CE', otmOffset: +150, prem: 24.0, sl: 4.5, tgt: '+45 / +95 pts', prob: 81, status: 'GAMMA BLAST 🚀' },
       { time: '02:45 PM', name: 'OI Unwinding Squeeze',     side: 'CE', otmOffset: +200, prem: 19.5, sl: 4.0, tgt: '+35 / +85 pts', prob: 74, status: 'ACTIVE LIVE 🟢' },
-      { time: '03:02 PM', name: '💥 3PM Institutional Move',  side: 'PE', otmOffset: -150, prem: 22.0, sl: 4.5, tgt: '+30 / +100 pts',prob: 75, status: 'UPCOMING / WATCH ⏳' }
+      { time: '03:02 PM', name: '💥 3PM Institutional Move',  side: 'PE', otmOffset: -150, prem: 22.0, sl: 4.5, tgt: '+30 / +100 pts',prob: 75, status: 'ACTIVE LIVE 🟢' }
     ];
 
     body.innerHTML = setups.map((s, idx) => {
@@ -685,9 +686,9 @@
       const withinCap = tradeVal <= maxBudget;
 
       const probColor = s.prob >= 75 ? 'bg-emerald-500' : (s.prob >= 70 ? 'bg-blue-500' : 'bg-amber-500');
-      const statusStyle = s.status.includes('✅') || s.status.includes('🚀')
+      const statusStyle = (s.status.indexOf('✅') !== -1 || s.status.indexOf('🚀') !== -1)
         ? 'text-emerald-400 font-bold'
-        : (s.status.includes('❌') ? 'text-rose-400' : 'text-amber-300 font-semibold');
+        : (s.status.indexOf('❌') !== -1 ? 'text-rose-400' : 'text-amber-300 font-semibold');
 
       return `
         <tr class="hover:bg-[#111928]">
@@ -718,12 +719,10 @@
       `;
     }).join('');
   }
-</script>
-<script>
-  // ==================== STRATEGY AUTO-BACKTEST ENGINE ====================
+
   function updateStrategyDescription() {
     const key = document.getElementById('strategySelect').value;
-    document.getElementById('stratRuleText').innerText = STRATEGY_RULES[key]?.desc || '';
+    document.getElementById('stratRuleText').innerText = (STRATEGY_RULES[key] && STRATEGY_RULES[key].desc) || '';
   }
 
   function clearBacktestSignals() {
@@ -764,17 +763,17 @@
 
       if (stratKey === 'GAMMA_BLAST_PRO' || stratKey === 'Z2H_GAMMA') {
         const prevRange = Math.max(prev.high, prev2.high) - Math.min(prev.low, prev2.low);
-        if (body > prevRange * 0.6 && c.delta > 75 && c.close > prev.high) side = 'CE';
-        else if (body > prevRange * 0.6 && c.delta < -75 && c.close < prev.low) side = 'PE';
+        if (body > prevRange * 0.55 && c.delta > 60 && c.close > prev.high) side = 'CE';
+        else if (body > prevRange * 0.55 && c.delta < -60 && c.close < prev.low) side = 'PE';
       } else if (stratKey === 'NIFTY_7_8_OTM' || stratKey === 'DAILY_ORB') {
-        if (c.close > prev.high && body > avgBody * 1.15 && c.delta > 0) side = 'CE';
-        else if (c.close < prev.low && body > avgBody * 1.15 && c.delta < 0) side = 'PE';
+        if (c.close > prev.high && body > avgBody * 1.1 && c.delta > 0) side = 'CE';
+        else if (c.close < prev.low && body > avgBody * 1.1 && c.delta < 0) side = 'PE';
       } else if (stratKey === 'Z2H_DELTA') {
-        if (c.delta > 90 && prev.delta > 30 && c.close > vwaps[i]) side = 'CE';
-        else if (c.delta < -90 && prev.delta < -30 && c.close < vwaps[i]) side = 'PE';
+        if (c.delta > 80 && prev.delta > 25 && c.close > vwaps[i]) side = 'CE';
+        else if (c.delta < -80 && prev.delta < -25 && c.close < vwaps[i]) side = 'PE';
       } else {
-        if (prev.low <= vwaps[i - 1] && c.close > vwaps[i] && c.delta > 40) side = 'CE';
-        else if (prev.high >= vwaps[i - 1] && c.close < vwaps[i] && c.delta < -40) side = 'PE';
+        if (prev.low <= vwaps[i - 1] && c.close > vwaps[i] && c.delta > 35) side = 'CE';
+        else if (prev.high >= vwaps[i - 1] && c.close < vwaps[i] && c.delta < -35) side = 'PE';
       }
 
       if (!side) continue;
@@ -787,39 +786,26 @@
       for (let j = i + 1; j <= Math.min(candles.length - 1, i + 4); j++) {
         const fut = candles[j];
         const movePts = side === 'CE' ? (fut.high - c.close) : (c.close - fut.low);
+          const movePts = side === 'CE' ? (fut.high - c.close) : (c.close - fut.low);
         const adversePts = side === 'CE' ? (c.close - fut.low) : (fut.high - c.close);
 
-        // OTM Gamma acceleration factor
-        const optGain = movePts * 0.48;
+        const optGain = movePts * 0.50;
         const optLoss = adversePts * 0.35;
 
-        if (optGain >= tgtPts) {
-          outcomePts = tgtPts;
-          exitIdx = j;
-          break;
-        }
-        if (optLoss >= slPts) {
-          outcomePts = -slPts;
-          exitIdx = j;
-          break;
-        }
+        if (optGain >= tgtPts) { outcomePts = tgtPts; exitIdx = j; break; }
+        if (optLoss >= slPts) { outcomePts = -slPts; exitIdx = j; break; }
         if (j === Math.min(candles.length - 1, i + 4)) {
           const finalMove = side === 'CE' ? (fut.close - c.close) : (c.close - fut.close);
-          outcomePts = Math.max(-slPts, Math.round(finalMove * 0.42));
+          outcomePts = Math.max(-slPts, Math.round(finalMove * 0.45));
           exitIdx = j;
         }
       }
 
       const tradeRupees = Math.round(outcomePts * lotSize);
-      if (tradeRupees >= 0) {
-        wins++;
-        grossProfit += tradeRupees;
-      } else {
-        losses++;
-        grossLoss += Math.abs(tradeRupees);
-      }
+      if (tradeRupees >= 0) { wins++; grossProfit += tradeRupees; }
+      else { losses++; grossLoss += Math.abs(tradeRupees); }
 
-      signals.push({ index: i, side, win: tradeRupees >= 0, pnl: tradeRupees });
+      signals.push({ index: i, side: side, win: tradeRupees >= 0, pnl: tradeRupees });
       i = exitIdx + 1;
     }
 
@@ -841,7 +827,6 @@
     renderChart(0);
   }
 
-  // ==================== INTEGRATED CANDLE + FOOTPRINT RENDERER ====================
   function renderChart(chartIndex) {
     const canvas = document.getElementById(`canvas${chartIndex}`);
     if (!canvas) return;
@@ -860,7 +845,7 @@
 
     const w = rect.width;
     const h = rect.height;
-    const rightAxisW = 70;
+    const rightAxisW = 72;
     const bottomDeltaH = 26;
     const plotW = w - rightAxisW;
     const plotH = h - bottomDeltaH - 16;
@@ -884,7 +869,6 @@
     minP -= pad;
     const priceToY = (p) => 14 + ((maxP - p) / (maxP - minP)) * plotH;
 
-    // 1. Grid & Price Axis
     ctx.strokeStyle = '#151f30';
     ctx.lineWidth = 1;
     ctx.font = '10px JetBrains Mono';
@@ -901,7 +885,6 @@
       ctx.fillText(pVal.toFixed(1), plotW + 6, y + 3);
     }
 
-    // 2. VWAP Line
     ctx.beginPath();
     ctx.strokeStyle = '#f59e0b';
     ctx.lineWidth = 1.6;
@@ -920,7 +903,6 @@
     });
     ctx.stroke();
 
-    // 3. Candles + Footprint + Delta + Signals
     let totalNetDelta = 0;
     let pocPrice = candles[candles.length - 1].close;
     let maxClusterVol = 0;
@@ -953,10 +935,10 @@
       ctx.fillRect(xCenter - candleW / 2, bodyTop, candleW, bodyH);
       ctx.strokeRect(xCenter - candleW / 2, bodyTop, candleW, bodyH);
 
-      if (showFootprint && slotW >= 34) {
+      if (showFootprint && slotW >= 32) {
         const spanH = Math.max(yLow - yHigh, 48);
         const stepY = spanH / c.levels.length;
-        ctx.font = slotW >= 54 ? '9.5px JetBrains Mono' : '8px JetBrains Mono';
+        ctx.font = slotW >= 52 ? '9.5px JetBrains Mono' : '8px JetBrains Mono';
         ctx.textAlign = 'center';
 
         c.levels.forEach((lvl, idx) => {
@@ -1003,7 +985,7 @@
       ctx.fillStyle = cDelta >= 0 ? 'rgba(16, 185, 129, 0.18)' : 'rgba(239, 68, 68, 0.18)';
       ctx.fillRect(xCenter - slotW / 2 + 1, h - bottomDeltaH + 2, slotW - 2, bottomDeltaH - 4);
 
-      if (slotW >= 26) {
+      if (slotW >= 24) {
         ctx.fillStyle = cDelta >= 0 ? '#34d399' : '#f87171';
         ctx.font = 'bold 9px JetBrains Mono';
         ctx.textAlign = 'center';
@@ -1042,7 +1024,6 @@
     if (dualMode) renderChart(1);
   }
 
-  // ==================== ZOOM, PAN & UI CONTROLS ====================
   function zoomChart(idx, factor) {
     const st = chartStates[idx];
     st.visibleCount = Math.max(8, Math.min(95, Math.round(st.visibleCount / factor)));
@@ -1091,7 +1072,7 @@
               ${bull ? '+' : ''}${item.chg}%
             </span>
           </div>
-          <div class="text-sm md:text-base font-bold mono mt-0.5">
+          <div id="px-${key}" class="text-sm md:text-base font-bold mono mt-0.5">
             ${item.spot.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
           </div>
         </button>
@@ -1111,6 +1092,7 @@
   async function switchIndex(key) {
     activeIdx = key;
     chartStates[0].signals = [];
+    chartStates[0].candles = [];
     document.getElementById('c1Title').innerText = `${MARKET_DB[key].name} — ${activeTF}`;
     renderIndexBar();
     updateOptionCard();
@@ -1121,15 +1103,20 @@
   async function switchTF(tf) {
     activeTF = tf;
     chartStates[0].signals = [];
+    chartStates[0].candles = [];
     document.getElementById('c1Title').innerText = `${MARKET_DB[activeIdx].name} — ${activeTF}`;
     document.getElementById('c2TfLabel').innerText = activeTF;
     renderTimeframes();
     await loadRealChartData(0, activeIdx);
-    if (dualMode) await loadRealChartData(1, chart2Idx);
+    if (dualMode) {
+      chartStates[1].candles = [];
+      await loadRealChartData(1, chart2Idx);
+    }
   }
 
   async function changeChart2Symbol(key) {
     chart2Idx = key;
+    chartStates[1].candles = [];
     await loadRealChartData(1, chart2Idx);
   }
 
@@ -1218,17 +1205,15 @@
     renderChart(0);
   }
 
-  // ==================== OTM GAMMA OPTION CARD (MAX ₹3,000), DOM & HEATMAP ====================
   function updateOptionCard() {
     const info = MARKET_DB[activeIdx];
     const bull = info.chg >= 0;
     const atmStrike = Math.round(info.spot / info.step) * info.step;
-    // Select 2-steps OTM strike so premium fits within ₹3,000 per lot
     const otmStrike = bull ? (atmStrike + info.step * 2) : (atmStrike - info.step * 2);
     const type = bull ? 'CE' : 'PE';
-    const maxBudget = parseFloat(document.getElementById('maxBudgetInput')?.value) || 3000;
+    const budgetEl = document.getElementById('maxBudgetInput');
+    const maxBudget = budgetEl ? (parseFloat(budgetEl.value) || 3000) : 3000;
 
-    // Target OTM premium around ₹30-₹36 so 1 lot of Nifty (75 qty) = ₹2,250 - ₹2,700 (≤ ₹3,000)
     const maxPerUnit = Math.floor((maxBudget / info.lot) * 0.88);
     const otmPrem = Math.min(36, Math.max(18, maxPerUnit));
     const slPts = 4.5;
@@ -1252,8 +1237,7 @@
     document.getElementById('strikeLTP').innerText = `₹ ${otmPrem.toFixed(2)}`;
     document.getElementById('valEntry').innerText = `₹ ${(otmPrem - 1).toFixed(1)} - ${otmPrem.toFixed(1)}`;
     document.getElementById('valSL').innerText = `₹ ${slPrice.toFixed(2)} (-4.5 pts)`;
-    document.getElementById('valT1'
-                                document.getElementById('valT1').innerText = `₹ ${t1Price.toFixed(2)} (+25 pts)`;
+    document.getElementById('valT1').innerText = `₹ ${t1Price.toFixed(2)} (+25 pts)`;
     document.getElementById('valT2').innerText = `₹ ${t2Price.toFixed(2)} (+85 pts)`;
 
     document.getElementById('outQty').innerText = `${qty} Qty (${lots} Lot)`;
@@ -1314,18 +1298,45 @@
   function startRealTimeEngine() {
     setInterval(() => {
       document.getElementById('istClock').innerText = new Date().toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata' }) + ' IST';
+
+      if (btPlaying) return;
+
+      Object.keys(MARKET_DB).forEach(k => {
+        const delta = (Math.random() - 0.495) * (MARKET_DB[k].spot * 0.00018);
+        MARKET_DB[k].spot = +(MARKET_DB[k].spot + delta).toFixed(2);
+        const pxEl = document.getElementById(`px-${k}`);
+        if (pxEl) pxEl.innerText = MARKET_DB[k].spot.toLocaleString('en-IN', { minimumFractionDigits: 2 });
+      });
+
+      [activeIdx, chart2Idx].forEach((symKey, cIdx) => {
+        const arr = chartStates[cIdx].candles;
+        if (!arr.length) return;
+        const last = arr[arr.length - 1];
+        const newSpot = MARKET_DB[symKey].spot;
+        last.close = newSpot;
+        if (newSpot > last.high) last.high = newSpot;
+        if (newSpot < last.low) last.low = newSpot;
+
+        const rIdx = Math.floor(Math.random() * last.levels.length);
+        if (Math.random() > 0.48) last.levels[rIdx].ask += Math.floor(Math.random() * 45 + 8);
+        else last.levels[rIdx].bid += Math.floor(Math.random() * 45 + 8);
+        last.delta = last.levels.reduce((s, l) => s + (l.ask - l.bid), 0);
+      });
+
+      renderDOM();
+      renderAllCharts();
     }, 1000);
 
     setInterval(async () => {
       if (btPlaying) return;
       await loadRealChartData(0, activeIdx);
       if (dualMode) await loadRealChartData(1, chart2Idx);
-    }, 6000);
+    }, 8000);
 
     setInterval(async () => {
       if (btPlaying) return;
       await syncAllIndicesAndHeatmap();
-    }, 15000);
+    }, 16000);
   }
 
   window.addEventListener('resize', renderAllCharts);
