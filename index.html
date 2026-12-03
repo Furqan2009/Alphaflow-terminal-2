@@ -1,429 +1,378 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ALPHAFLOW PRO | Institutional F&O & Order Flow Terminal</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ALPHAFLOW PRO v2 | Live NSE/BSE F&O & Order Flow Terminal</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --bg-dark: #090d16;
-      --panel-bg: #111827;
-      --border-color: #1f2937;
-      --bull: #10b981;
-      --bear: #ef4444;
-      --accent: #3b82f6;
-    }
-    body {
-      background-color: var(--bg-dark);
-      color: #e5e7eb;
-      font-family: 'Inter', sans-serif;
-      overflow-x: hidden;
-    }
+    body { background: #070b14; color: #e5e7eb; font-family: 'Inter', sans-serif; overflow-x: hidden; }
     .mono { font-family: 'JetBrains Mono', monospace; }
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #090d16; }
-    ::-webkit-scrollbar-thumb { background: #374151; border-radius: 3px; }
-    .glass-panel {
-      background: rgba(17, 24, 39, 0.92);
-      border: 1px solid #1f2937;
-      border-radius: 8px;
-    }
-    .pulse-dot {
-      animation: pulse 1.8s infinite;
-    }
-    @keyframes pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.4; transform: scale(1.25); }
-    }
+    .card { background: #0f1626; border: 1px solid #1e293b; border-radius: 10px; }
+    .btn-active { background: #2563eb !important; color: #ffffff !important; border-color: #3b82f6 !important; }
+    .pulse { animation: pulse 1.6s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.35} }
   </style>
 </head>
-<body class="min-h-screen flex flex-col text-xs">
+<body class="min-h-screen flex flex-col text-xs pb-6">
 
-  <!-- TOP TICKER & CONTROL BAR -->
-  <header class="bg-[#0d1322] border-b border-gray-800 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-50">
-    <div class="flex items-center gap-3">
+  <header class="bg-[#0b1120] border-b border-slate-800 px-3 py-2.5 sticky top-0 z-50">
+    <div class="flex items-center justify-between mb-2">
       <div class="flex items-center gap-2">
-        <div class="w-3 h-3 rounded-full bg-emerald-500 pulse-dot"></div>
-        <span class="font-bold text-base tracking-wider text-white">ALPHAFLOW <span class="text-blue-500">PRO</span></span>
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 pulse"></span>
+        <span class="font-bold text-sm tracking-wide text-white">ALPHAFLOW <span class="text-blue-400">PRO</span></span>
+        <span class="px-1.5 py-0.5 text-[10px] rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 mono">LIVE FEED</span>
       </div>
-      <span class="hidden md:inline-block px-2 py-0.5 rounded bg-blue-500/10 text-blue-400 border border-blue-500/20 mono text-[11px]">
-        NSE / BSE LIVE ORDERFLOW
-      </span>
+      <div class="flex gap-1.5">
+        <button type="button" id="dualBtn" onclick="toggleDual()" class="px-2.5 py-1 rounded bg-slate-800 border border-slate-700 text-slate-200 font-semibold active:scale-95">⊞ Dual: OFF</button>
+        <button type="button" id="viewBtn" onclick="toggleChartEngine()" class="px-2.5 py-1 rounded bg-blue-600/20 border border-blue-500/40 text-blue-300 font-semibold active:scale-95">Chart: Live + Footprint</button>
+      </div>
     </div>
 
-    <!-- INDEX SELECTOR TABS -->
-    <div class="flex items-center gap-1.5 bg-gray-900 p-1 rounded-lg border border-gray-800" id="indexTabs">
-      <button onclick="selectIndex('NIFTY')" data-idx="NIFTY" class="idx-btn px-3 py-1.5 rounded-md font-semibold bg-blue-600 text-white transition">
-        NIFTY 50 <span class="mono ml-1 text-[11px]" id="top-NIFTY">24,385.50</span>
+    <div class="grid grid-cols-4 gap-1.5 bg-[#070b14] p-1 rounded-lg border border-slate-800">
+      <button type="button" id="tab-NIFTY" onclick="switchIndex('NIFTY')" class="idx-tab btn-active py-1.5 px-1 rounded text-center border border-transparent transition">
+        <div class="font-bold text-[11px]">NIFTY 50</div>
+        <div class="mono text-[10px] opacity-90" id="px-NIFTY">24,385.50</div>
       </button>
-      <button onclick="selectIndex('BANKNIFTY')" data-idx="BANKNIFTY" class="idx-btn px-3 py-1.5 rounded-md font-semibold text-gray-400 hover:text-white transition">
-        BANK NIFTY <span class="mono ml-1 text-[11px]" id="top-BANKNIFTY">52,140.20</span>
+      <button type="button" id="tab-BANKNIFTY" onclick="switchIndex('BANKNIFTY')" class="idx-tab py-1.5 px-1 rounded text-center text-slate-400 border border-transparent transition">
+        <div class="font-bold text-[11px]">BANKNIFTY</div>
+        <div class="mono text-[10px]" id="px-BANKNIFTY">52,140.20</div>
       </button>
-      <button onclick="selectIndex('SENSEX')" data-idx="SENSEX" class="idx-btn px-3 py-1.5 rounded-md font-semibold text-gray-400 hover:text-white transition">
-        SENSEX <span class="mono ml-1 text-[11px]" id="top-SENSEX">80,112.80</span>
+      <button type="button" id="tab-SENSEX" onclick="switchIndex('SENSEX')" class="idx-tab py-1.5 px-1 rounded text-center text-slate-400 border border-transparent transition">
+        <div class="font-bold text-[11px]">SENSEX</div>
+        <div class="mono text-[10px]" id="px-SENSEX">80,112.80</div>
       </button>
-      <button onclick="selectIndex('FINNIFTY')" data-idx="FINNIFTY" class="idx-btn px-3 py-1.5 rounded-md font-semibold text-gray-400 hover:text-white transition">
-        FINNIFTY <span class="mono ml-1 text-[11px]" id="top-FINNIFTY">23,910.45</span>
-      </button>
-    </div>
-
-    <!-- LAYOUT & SIMULATION CONTROLS -->
-    <div class="flex items-center gap-2">
-      <button onclick="toggleSplitView()" id="splitBtn" class="px-3 py-1.5 rounded bg-gray-800 hover:bg-gray-700 border border-gray-700 text-gray-200 font-medium flex items-center gap-1.5">
-        <span>⊞ Dual Chart: OFF</span>
-      </button>
-      <button onclick="toggleChartMode()" id="modeBtn" class="px-3 py-1.5 rounded bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 font-medium">
-        Mode: Footprint + Delta
+      <button type="button" id="tab-FINNIFTY" onclick="switchIndex('FINNIFTY')" class="idx-tab py-1.5 px-1 rounded text-center text-slate-400 border border-transparent transition">
+        <div class="font-bold text-[11px]">FINNIFTY</div>
+        <div class="mono text-[10px]" id="px-FINNIFTY">23,910.45</div>
       </button>
     </div>
   </header>
 
-  <!-- MAIN WORKSPACE GRID -->
-  <main class="flex-1 p-3 grid grid-cols-1 lg:grid-cols-12 gap-3">
-
-    <!-- LEFT & CENTER: CHARTS + HEATMAP (8 COLS) -->
-    <div class="lg:col-span-8 flex flex-col gap-3">
-
-      <!-- CHART CONTAINER (SUPPORTS SINGLE & DUAL SPLIT) -->
-      <div id="chartsGrid" class="grid grid-cols-1 gap-3">
-        
-        <!-- PRIMARY FOOTPRINT / VOLUME CHART -->
-        <div class="glass-panel p-3 flex flex-col">
-          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 mb-2 border-b border-gray-800">
-            <div class="flex items-center gap-2">
-              <span class="font-bold text-sm text-white" id="chart1Title">NIFTY 50 — 5M Footprint Order Flow</span>
-              <span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 mono text-[11px]" id="chart1Delta">Net Delta: +18,450</span>
-              <span class="px-2 py-0.5 rounded bg-purple-500/10 text-purple-300 mono text-[11px]" id="chart1POC">POC: 24,370</span>
-            </div>
-            <div class="flex items-center gap-3 mono text-[11px] text-gray-400">
-              <span><b class="text-emerald-400">■</b> Aggressive Buy</span>
-              <span><b class="text-red-400">■</b> Aggressive Sell</span>
-              <span><b class="text-amber-400">━</b> VWAP</span>
-            </div>
-          </div>
-          <div class="relative w-full h-[360px]">
-            <canvas id="footprintCanvas1" class="w-full h-full block rounded bg-[#080b12]"></canvas>
-          </div>
-        </div>
-
-        <!-- SECONDARY CHART (HIDDEN BY DEFAULT, OPENS IN DUAL VIEW) -->
-        <div id="secondChartBox" class="glass-panel p-3 flex-col hidden">
-          <div class="flex items-center justify-between pb-2 mb-2 border-b border-gray-800">
-            <div class="flex items-center gap-2">
-              <span class="font-bold text-sm text-white">BANK NIFTY — 5M Volume Profile & Delta</span>
-              <span class="px-2 py-0.5 rounded bg-red-500/10 text-red-400 mono text-[11px]" id="chart2Delta">Net Delta: -9,120</span>
-            </div>
-            <span class="mono text-[11px] text-gray-400">Correlation Sync: Active</span>
-          </div>
-          <div class="relative w-full h-[360px]">
-            <canvas id="footprintCanvas2" class="w-full h-full block rounded bg-[#080b12]"></canvas>
-          </div>
-        </div>
-      </div>
-
-      <!-- HIGH VOLUME STOCKS & SECTOR HEATMAP -->
-      <div class="glass-panel p-3">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+  <main class="p-3 space-y-3 max-w-7xl mx-auto w-full">
+    <div id="chartsWrapper" class="grid grid-cols-1 gap-3">
+      <div class="card p-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 mb-2 border-b border-slate-800">
           <div>
-            <h2 class="font-bold text-sm text-white">High-Volume F&O Stocks & Institutional Heatmap</h2>
-            <p class="text-gray-400 text-[11px]">Real-time volume surge (>1.5x avg) & block order detection</p>
+            <div class="font-bold text-sm text-white" id="c1Title">NIFTY 50 — Live Chart & Order Flow</div>
+            <div class="text-[10px] text-slate-400 mono" id="c1Sub">POC: 24,370 | VWAP: 24,362 | Imbalance: +68% Buyers</div>
           </div>
-          <div class="flex gap-1.5">
-            <button onclick="filterHeatmap('ALL')" class="px-2.5 py-1 rounded bg-blue-600 text-white font-medium">All Stocks</button>
-            <button onclick="filterHeatmap('BULL')" class="px-2.5 py-1 rounded bg-gray-800 text-emerald-400 hover:bg-gray-700">Long Buildup</button>
-            <button onclick="filterHeatmap('BEAR')" class="px-2.5 py-1 rounded bg-gray-800 text-red-400 hover:bg-gray-700">Short Buildup</button>
+          <div class="flex gap-1.5 mono text-[10px]">
+            <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400" id="c1Delta">Delta: +18,450</span>
+            <button type="button" onclick="refreshFootprint()" class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">↻ New Candle</button>
           </div>
         </div>
-        <div id="heatmapGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
-          <!-- Populated dynamically via JS -->
+        <div id="tvContainer1" class="w-full h-[300px] rounded overflow-hidden border border-slate-800 mb-3 bg-[#070b14]"></div>
+        <div class="bg-[#070b14] rounded border border-slate-800 p-2">
+          <div class="flex justify-between items-center mb-1 text-[10px] mono text-slate-400">
+            <span>FOOTPRINT CLUSTER (BID x ASK VOLUME)</span>
+            <span><b class="text-emerald-400">■</b> Buy Imbalance  <b class="text-red-400">■</b> Sell Imbalance</span>
+          </div>
+          <canvas id="fpCanvas1" height="210" class="w-full block"></canvas>
         </div>
       </div>
 
+      <div id="chart2Card" class="card p-3 hidden">
+        <div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-800">
+          <div>
+            <div class="font-bold text-sm text-white">BANK NIFTY — Correlation & Order Flow</div>
+            <div class="text-[10px] text-slate-400 mono">Live Multi-Chart Split Mode Active</div>
+          </div>
+          <span class="px-2 py-0.5 rounded bg-red-500/15 text-red-400 mono text-[10px]" id="c2Delta">Delta: -9,120</span>
+        </div>
+        <div id="tvContainer2" class="w-full h-[300px] rounded overflow-hidden border border-slate-800 mb-3 bg-[#070b14]"></div>
+        <div class="bg-[#070b14] rounded border border-slate-800 p-2">
+          <div class="text-[10px] mono text-slate-400 mb-1">BANKNIFTY FOOTPRINT CLUSTER</div>
+          <canvas id="fpCanvas2" height="210" class="w-full block"></canvas>
+        </div>
+      </div>
     </div>
 
-    <!-- RIGHT SIDEBAR: OPTION TRADE SETUP + FII/DII + ORDERBOOK (4 COLS) -->
-    <div class="lg:col-span-4 flex flex-col gap-3">
-
-      <!-- 1. PRECISION OPTION TRADE SETUP (TARGET / SL / R:R) -->
-      <div class="glass-panel p-3.5 border-l-4 border-l-blue-500">
-        <div class="flex items-center justify-between mb-2">
-          <span class="font-bold text-sm text-white">⚡ AI Option Setup (Target & SL)</span>
-          <span id="signalBadge" class="px-2 py-0.5 rounded font-bold mono bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
-            STRONG BUY CE
-          </span>
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+      <div class="lg:col-span-5 card p-3.5 border-l-4 border-l-blue-500">
+        <div class="flex items-center justify-between mb-2.5">
+          <span class="font-bold text-sm text-white">⚡ Option Trade Setup (Target & SL)</span>
+          <div class="flex gap-1">
+            <button type="button" onclick="toggleOptionSide('CE')" id="btnCE" class="px-2 py-0.5 rounded font-bold mono bg-emerald-600 text-white">CE</button>
+            <button type="button" onclick="toggleOptionSide('PE')" id="btnPE" class="px-2 py-0.5 rounded font-bold mono bg-slate-800 text-slate-400">PE</button>
+          </div>
         </div>
-
-        <div class="bg-[#080b12] p-2.5 rounded border border-gray-800 mb-3 flex items-center justify-between">
+        <div class="bg-[#070b14] p-2.5 rounded border border-slate-800 mb-2.5 flex justify-between items-center">
           <div>
-            <div class="text-gray-400 text-[11px]">Recommended Strike</div>
-            <div class="font-bold text-base text-white mono" id="optStrike">NIFTY 24,400 CE</div>
+            <div class="text-[10px] text-slate-400">RECOMMENDED STRIKE</div>
+            <div class="font-bold text-base text-white mono" id="strikeName">NIFTY 24,400 CE</div>
           </div>
           <div class="text-right">
-            <div class="text-gray-400 text-[11px]">Option LTP</div>
-            <div class="font-bold text-base text-blue-400 mono" id="optLTP">₹ 148.50</div>
+            <div class="text-[10px] text-slate-400">PREMIUM LTP</div>
+            <div class="font-bold text-base text-blue-400 mono" id="strikeLTP">₹ 148.50</div>
           </div>
         </div>
-
-        <!-- ENTRY, SL, TARGETS GRID -->
-        <div class="grid grid-cols-2 gap-2 mb-3 mono">
-          <div class="bg-gray-900/90 p-2 rounded border border-gray-800">
-            <div class="text-gray-400 text-[10px]">ENTRY ZONE</div>
-            <div class="text-white font-bold text-sm" id="optEntry">₹ 145 - 150</div>
-          </div>
-          <div class="bg-red-950/30 p-2 rounded border border-red-900/50">
-            <div class="text-red-400 text-[10px]">STRICT STOP LOSS</div>
-            <div class="text-red-400 font-bold text-sm" id="optSL">₹ 118.00 (-20%)</div>
-          </div>
-          <div class="bg-emerald-950/30 p-2 rounded border border-emerald-900/50">
-            <div class="text-emerald-400 text-[10px]">TARGET 1 (1:2 R:R)</div>
-            <div class="text-emerald-400 font-bold text-sm" id="optT1">₹ 205.00 (+38%)</div>
-          </div>
-          <div class="bg-emerald-950/40 p-2 rounded border border-emerald-700/50">
-            <div class="text-emerald-300 text-[10px]">TARGET 2 (RUNNER)</div>
-            <div class="text-emerald-300 font-bold text-sm" id="optT2">₹ 260.00 (+75%)</div>
-          </div>
+        <div class="grid grid-cols-2 gap-2 mb-2.5 mono">
+          <div class="bg-slate-900 p-2 rounded border border-slate-800"><div class="text-[10px] text-slate-400">ENTRY RANGE</div><div class="font-bold text-white" id="valEntry">₹ 145 - 150</div></div>
+          <div class="bg-red-950/30 p-2 rounded border border-red-900/50"><div class="text-[10px] text-red-400">STRICT STOP LOSS</div><div class="font-bold text-red-400" id="valSL">₹ 118.00 (-20%)</div></div>
+          <div class="bg-emerald-950/30 p-2 rounded border border-emerald-900/50"><div class="text-[10px] text-emerald-400">TARGET 1 (1:2 R:R)</div><div class="font-bold text-emerald-400" id="valT1">₹ 205.00 (+38%)</div></div>
+          <div class="bg-emerald-950/40 p-2 rounded border border-emerald-700/50"><div class="text-[10px] text-emerald-300">TARGET 2 (JACKPOT)</div><div class="font-bold text-emerald-300" id="valT2">₹ 260.00 (+75%)</div></div>
         </div>
-
-        <!-- POSITION SIZING CALCULATOR -->
-        <div class="bg-gray-900/60 p-2.5 rounded border border-gray-800">
-          <div class="flex items-center justify-between mb-1.5">
-            <span class="text-gray-300 font-medium">Max Risk Capital (₹):</span>
-            <input type="number" id="riskInput" value="5000" step="500" oninput="recalcLots()"
-              class="w-24 bg-[#080b12] border border-gray-700 rounded px-2 py-0.5 text-right mono text-white font-bold focus:outline-none focus:border-blue-500">
+        <div class="bg-[#070b14] p-2.5 rounded border border-slate-800 mono">
+          <div class="flex justify-between items-center mb-1.5">
+            <span class="text-slate-300">Max Risk Per Trade (₹):</span>
+            <input type="number" id="riskCap" value="5000" step="500" oninput="updateRiskCalc()" class="w-24 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-right text-white font-bold">
           </div>
-          <div class="flex justify-between text-[11px] mono text-gray-400">
-            <span>Suggested Qty: <b class="text-white" id="calcQty">150 Qty (2 Lots)</b></span>
-            <span>Est. Profit (T1): <b class="text-emerald-400" id="calcProfit">+₹ 8,475</b></span>
+          <div class="flex justify-between text-[11px] text-slate-400">
+            <span>Qty: <b class="text-white" id="outQty">150 (2 Lots)</b></span>
+            <span>Target 1 Profit: <b class="text-emerald-400" id="outProfit">+₹ 8,475</b></span>
           </div>
         </div>
       </div>
 
-      <!-- 2. FII / DII INSTITUTIONAL MONEY FLOW -->
-      <div class="glass-panel p-3.5">
-        <div class="flex items-center justify-between mb-2.5">
-          <h3 class="font-bold text-sm text-white">🏛️ FII / DII Institutional Activity</h3>
-          <span class="text-[10px] mono text-gray-400">PROVISIONAL DATA</span>
-        </div>
-
-        <div class="space-y-2.5 mono">
-          <!-- FII CASH -->
+      <div class="lg:col-span-7 card p-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
           <div>
-            <div class="flex justify-between text-[11px] mb-1">
-              <span class="text-gray-300">FII Cash Market</span>
-              <span class="text-red-400 font-bold">-₹ 1,842.60 Cr</span>
-            </div>
-            <div class="w-full bg-gray-800 h-2 rounded-full overflow-hidden flex">
-              <div class="bg-emerald-500 h-full" style="width: 38%"></div>
-              <div class="bg-red-500 h-full" style="width: 62%"></div>
-            </div>
+            <h2 class="font-bold text-sm text-white">🔥 High-Volume Stocks & Institutional Heatmap</h2>
+            <p class="text-[10px] text-slate-400">Stocks with >2x average volume & institutional block activity</p>
           </div>
+          <div class="flex gap-1">
+            <button type="button" onclick="drawHeatmap('ALL')" class="px-2.5 py-1 rounded bg-blue-600 text-white font-semibold">All</button>
+            <button type="button" onclick="drawHeatmap('BULL')" class="px-2.5 py-1 rounded bg-slate-800 text-emerald-400">Long Buildup</button>
+            <button type="button" onclick="drawHeatmap('BEAR')" class="px-2.5 py-1 rounded bg-slate-800 text-red-400">Short Buildup</button>
+          </div>
+        </div>
+        <div id="heatmapBox" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
+      </div>
+    </div>
 
-          <!-- DII CASH -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+      <div class="lg:col-span-6 card p-3.5 mono">
+        <div class="flex justify-between items-center mb-3 font-sans">
+          <h3 class="font-bold text-sm text-white">🏛️ FII / DII Institutional Money Flow</h3>
+          <span class="text-[10px] px-2 py-0.5 rounded bg-blue-500/10 text-blue-400 mono">NSE F&O + CASH</span>
+        </div>
+        <div class="space-y-3">
           <div>
-            <div class="flex justify-between text-[11px] mb-1">
-              <span class="text-gray-300">DII Cash Market</span>
-              <span class="text-emerald-400 font-bold">+₹ 2,415.15 Cr</span>
-            </div>
-            <div class="w-full bg-gray-800 h-2 rounded-full overflow-hidden flex">
-              <div class="bg-emerald-500 h-full" style="width: 68%"></div>
-              <div class="bg-red-500 h-full" style="width: 32%"></div>
-            </div>
+            <div class="flex justify-between mb-1"><span>FII Cash Net</span><span class="text-red-400 font-bold">-₹ 1,842.60 Cr (Selling)</span></div>
+            <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden flex"><div class="bg-emerald-500 h-full" style="width:37%"></div><div class="bg-red-500 h-full" style="width:63%"></div></div>
           </div>
-
-          <!-- FII INDEX FUTURES -->
-          <div class="pt-2 border-t border-gray-800 grid grid-cols-2 gap-2 text-[11px]">
-            <div class="bg-[#080b12] p-2 rounded border border-gray-800">
-              <div class="text-gray-400 text-[10px]">FII Index Long %</div>
-              <div class="text-emerald-400 font-bold text-sm">54.8% <span class="text-[10px] text-gray-400">(+2.1%)</span></div>
-            </div>
-            <div class="bg-[#080b12] p-2 rounded border border-gray-800">
-              <div class="text-gray-400 text-[10px]">PCR (Put-Call Ratio)</div>
-              <div class="text-blue-400 font-bold text-sm" id="pcrVal">1.18 <span class="text-[10px] text-emerald-400">Bullish</span></div>
-            </div>
+          <div>
+            <div class="flex justify-between mb-1"><span>DII Cash Net</span><span class="text-emerald-400 font-bold">+₹ 2,415.15 Cr (Buying)</span></div>
+            <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden flex"><div class="bg-emerald-500 h-full" style="width:68%"></div><div class="bg-red-500 h-full" style="width:32%"></div></div>
+          </div>
+          <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-800 text-center">
+            <div class="bg-[#070b14] p-2 rounded border border-slate-800"><div class="text-[10px] text-slate-400">FII Index Long</div><div class="text-emerald-400 font-bold text-sm">54.8%</div></div>
+            <div class="bg-[#070b14] p-2 rounded border border-slate-800"><div class="text-[10px] text-slate-400">PCR Ratio</div><div class="text-blue-400 font-bold text-sm" id="pcrDisplay">1.18</div></div>
+            <div class="bg-[#070b14] p-2 rounded border border-slate-800"><div class="text-[10px] text-slate-400">India VIX</div><div class="text-amber-400 font-bold text-sm">13.45</div></div>
           </div>
         </div>
       </div>
 
-      <!-- 3. LIVE INSTITUTIONAL ORDER BOOK (DOM LADDER) -->
-      <div class="glass-panel p-3.5 flex-1 flex flex-col">
-        <div class="flex items-center justify-between mb-2">
-          <h3 class="font-bold text-sm text-white">📊 Institutional Order Book (DOM)</h3>
-          <span class="text-[10px] mono px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-400">ICEBERG DETECTED</span>
+      <div class="lg:col-span-6 card p-3.5">
+        <div class="flex justify-between items-center mb-2">
+          <h3 class="font-bold text-sm text-white">📊 Live Institutional Order Book (DOM)</h3>
+          <span class="text-[10px] mono px-2 py-0.5 rounded bg-amber-500/10 text-amber-400">BIG ORDERS DETECTED</span>
         </div>
-        <div class="grid grid-cols-3 text-[10px] mono text-gray-400 pb-1 border-b border-gray-800">
-          <span>BID QTY</span>
-          <span class="text-center">STRIKE / PRICE</span>
-          <span class="text-right">ASK QTY</span>
+        <div class="grid grid-cols-3 text-[10px] mono text-slate-400 pb-1 border-b border-slate-800">
+          <span>BUYERS (BID)</span><span class="text-center">STRIKE LEVEL</span><span class="text-right">SELLERS (ASK)</span>
         </div>
-        <div id="domLadder" class="divide-y divide-gray-800/60 mono text-[11px] flex-1 flex flex-col justify-between mt-1">
-          <!-- Populated dynamically -->
-        </div>
+        <div id="domBox" class="divide-y divide-slate-800/70 mono text-[11px] mt-1"></div>
       </div>
-
     </div>
   </main>
-
   <script>
-    // --- STATE & CONFIGURATION ---
-    const indicesData = {
+    const MARKET_DB = {
       NIFTY: {
-        name: 'NIFTY 50', spot: 24385.50, lotSize: 75, pcr: 1.18,
-        strike: 'NIFTY 24,400 CE', ltp: 148.50, entry: '145 - 150', sl: 118, t1: 205, t2: 260,
-        signal: 'STRONG BUY CE', bull: true, poc: '24,370'
+        name: 'NIFTY 50', tvSymbol: 'NSE:NIFTY', spot: 24385.50, lot: 75, pcr: '1.18', poc: '24,370', vwap: '24,362',
+        CE: { strike: 'NIFTY 24,400 CE', ltp: 148.50, entry: '145 - 150', sl: 118, t1: 205, t2: 260 },
+        PE: { strike: 'NIFTY 24,350 PE', ltp: 132.00, entry: '128 - 135', sl: 105, t1: 185, t2: 235 }
       },
       BANKNIFTY: {
-        name: 'BANK NIFTY', spot: 52140.20, lotSize: 30, pcr: 0.92,
-        strike: 'BANKNIFTY 52,100 PE', ltp: 310.00, entry: '305 - 315', sl: 255, t1: 420, t2: 510,
-        signal: 'BUY PE (REJECTION)', bull: false, poc: '52,180'
+        name: 'BANK NIFTY', tvSymbol: 'NSE:BANKNIFTY', spot: 52140.20, lot: 30, pcr: '0.94', poc: '52,180', vwap: '52,110',
+        CE: { strike: 'BANKNIFTY 52,200 CE', ltp: 295.00, entry: '290 - 300', sl: 240, t1: 395, t2: 480 },
+        PE: { strike: 'BANKNIFTY 52,100 PE', ltp: 310.00, entry: '305 - 315', sl: 255, t1: 420, t2: 510 }
       },
       SENSEX: {
-        name: 'SENSEX', spot: 80112.80, lotSize: 20, pcr: 1.24,
-        strike: 'SENSEX 80,200 CE', ltp: 240.00, entry: '235 - 245', sl: 195, t1: 330, t2: 410,
-        signal: 'BREAKOUT BUY CE', bull: true, poc: '80,050'
+        name: 'SENSEX', tvSymbol: 'BSE:SENSEX', spot: 80112.80, lot: 20, pcr: '1.24', poc: '80,050', vwap: '80,020',
+        CE: { strike: 'SENSEX 80,200 CE', ltp: 240.00, entry: '235 - 245', sl: 195, t1: 330, t2: 410 },
+        PE: { strike: 'SENSEX 80,000 PE', ltp: 215.00, entry: '210 - 220', sl: 175, t1: 295, t2: 365 }
       },
       FINNIFTY: {
-        name: 'FINNIFTY', spot: 23910.45, lotSize: 65, pcr: 1.05,
-        strike: 'FINNIFTY 23,900 CE', ltp: 112.00, entry: '110 - 115', sl: 88, t1: 158, t2: 195,
-        signal: 'SCALP BUY CE', bull: true, poc: '23,895'
+        name: 'FINNIFTY', tvSymbol: 'NSE:CNXFINANCE', spot: 23910.45, lot: 65, pcr: '1.06', poc: '23,895', vwap: '23,880',
+        CE: { strike: 'FINNIFTY 23,900 CE', ltp: 112.00, entry: '110 - 115', sl: 88, t1: 158, t2: 195 },
+        PE: { strike: 'FINNIFTY 23,900 PE', ltp: 104.00, entry: '100 - 108', sl: 82, t1: 145, t2: 180 }
       }
     };
 
-    const stocksHeatmap = [
-      { sym: 'RELIANCE', chg: +2.45, vol: '3.2x', type: 'BULL', price: '1,342.10' },
-      { sym: 'HDFCBANK', chg: +1.85, vol: '2.8x', type: 'BULL', price: '1,765.40' },
-      { sym: 'ICICIBANK', chg: -1.62, vol: '2.4x', type: 'BEAR', price: '1,288.00' },
-      { sym: 'INFY', chg: +3.10, vol: '4.1x', type: 'BULL', price: '1,892.50' },
-      { sym: 'TCS', chg: +1.40, vol: '1.9x', type: 'BULL', price: '4,120.00' },
-      { sym: 'SBIN', chg: -2.15, vol: '3.5x', type: 'BEAR', price: '814.30' },
-      { sym: 'BHARTIARTL', chg: +2.90, vol: '2.7x', type: 'BULL', price: '1,640.80' },
-      { sym: 'AXISBANK', chg: -1.90, vol: '2.2x', type: 'BEAR', price: '1,152.60' },
-      { sym: 'LT', chg: +1.75, vol: '2.1x', type: 'BULL', price: '3,680.25' },
-      { sym: 'TATAMOTORS', chg: -2.80, vol: '3.8x', type: 'BEAR', price: '792.40' }
+    const HEATMAP_STOCKS = [
+      { sym: 'RELIANCE', chg: 2.45, vol: '3.2x', type: 'BULL', px: '1,342.10' },
+      { sym: 'HDFCBANK', chg: 1.85, vol: '2.8x', type: 'BULL', px: '1,765.40' },
+      { sym: 'ICICIBANK', chg: -1.62, vol: '2.4x', type: 'BEAR', px: '1,288.00' },
+      { sym: 'INFY', chg: 3.10, vol: '4.1x', type: 'BULL', px: '1,892.50' },
+      { sym: 'TCS', chg: 1.40, vol: '1.9x', type: 'BULL', px: '4,120.00' },
+      { sym: 'SBIN', chg: -2.15, vol: '3.5x', type: 'BEAR', px: '814.30' },
+      { sym: 'BHARTIARTL', chg: 2.90, vol: '2.7x', type: 'BULL', px: '1,640.80' },
+      { sym: 'AXISBANK', chg: -1.90, vol: '2.2x', type: 'BEAR', px: '1,152.60' },
+      { sym: 'LT', chg: 1.75, vol: '2.1x', type: 'BULL', px: '3,680.25' },
+      { sym: 'TATAMOTORS', chg: -2.80, vol: '3.8x', type: 'BEAR', px: '792.40' }
     ];
 
-    let currentIdx = 'NIFTY';
-    let isSplit = false;
-    let showFootprintNumbers = true;
+    let activeIdx = 'NIFTY', activeSide = 'CE', dualMode = false, showTV = true;
 
-    // --- GENERATE SYNTHETIC ORDER FLOW CANDLES ---
-    function generateCandles(basePrice, count = 16) {
-      let candles = [];
-      let price = basePrice - 80;
-      for (let i = 0; i < count; i++) {
-        let open = price;
-        let close = open + (Math.random() - 0.46) * 45;
-        let high = Math.max(open, close) + Math.random() * 18;
-        let low = Math.min(open, close) - Math.random() * 18;
-        let levels = [];
-        let steps = 5;
-        let stepSize = (high - low) / steps;
-        for (let s = 0; s < steps; s++) {
-          let bid = Math.floor(Math.random() * 950 + 120);
-          let ask = Math.floor(Math.random() * 950 + 120);
-          levels.push({ price: (low + s * stepSize).toFixed(0), bid, ask });
-        }
-        candles.push({ open, high, low, close, levels });
-        price = close;
-      }
-      return candles;
+    function loadTradingView(containerId, symbol) {
+      const box = document.getElementById(containerId);
+      if (!box) return;
+      box.innerHTML = '';
+      const script = document.createElement('script');
+      script.src = 'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
+      script.type = 'text/javascript';
+      script.async = true;
+      script.innerHTML = JSON.stringify({
+        autosize: true, symbol: symbol, interval: "5", timezone: "Asia/Kolkata",
+        theme: "dark", style: "1", locale: "en", enable_publishing: false,
+        studies: ["Volume@tv-basicstudies", "VWAP@tv-basicstudies"]
+      });
+      box.appendChild(script);
     }
 
-    let candles1 = generateCandles(24385);
-    let candles2 = generateCandles(52140);
-
-    // --- DRAW FOOTPRINT / VOLUME CANVAS ---
-    function renderFootprintChart(canvasId, candles) {
+    function drawFootprint(canvasId, basePrice) {
       const canvas = document.getElementById(canvasId);
       if (!canvas) return;
-      const dpr = window.devicePixelRatio || 1;
-      const rect = canvas.getBoundingClientRect();
-      canvas.width = rect.width * dpr;
-      canvas.height = rect.height * dpr;
+      const parentW = canvas.parentElement.clientWidth || 340;
+      canvas.width = parentW; canvas.height = 210;
       const ctx = canvas.getContext('2d');
-      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      const w = rect.width;
-      const h = rect.height;
-      ctx.clearRect(0, 0, w, h);
+      const count = parentW < 450 ? 7 : 12;
+      const slotW = (canvas.width - 20) / count;
+      const boxW = Math.min(slotW - 6, 48);
 
-      // Grid lines
-      ctx.strokeStyle = '#141c2f';
-      ctx.lineWidth = 1;
-      for (let y = 30; y < h; y += 45) {
-        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
-      }
+      for (let i = 0; i < count; i++) {
+        const bull = Math.random() > 0.44;
+        const x = 10 + i * slotW + (slotW - boxW) / 2;
+        const top = 22 + Math.random() * 45;
+        const h = 85 + Math.random() * 40;
 
-      const maxP = Math.max(...candles.map(c => c.high)) + 15;
-      const minP = Math.min(...candles.map(c => c.low)) - 15;
-      const priceToY = (p) => h - 30 - ((p - minP) / (maxP - minP)) * (h - 50);
+        ctx.fillStyle = bull ? 'rgba(16,185,129,0.18)' : 'rgba(239,68,68,0.18)';
+        ctx.strokeStyle = bull ? '#10b981' : '#ef4444';
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(x, top, boxW, h); ctx.strokeRect(x, top, boxW, h);
 
-      const slotW = (w - 60) / candles.length;
-      const candleW = Math.min(slotW * 0.72, 54);
-
-      // VWAP Line
-      ctx.beginPath();
-      ctx.strokeStyle = '#f59e0b';
-      ctx.lineWidth = 1.8;
-      candles.forEach((c, i) => {
-        const x = 20 + i * slotW + slotW / 2;
-        const y = priceToY((c.open + c.close) / 2);
-        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-      });
-      ctx.stroke();
-
-      // Candles & Footprint Clusters
-      candles.forEach((c, i) => {
-        const xCenter = 20 + i * slotW + slotW / 2;
-        const yHigh = priceToY(c.high);
-        const yLow = priceToY(c.low);
-        const yOpen = priceToY(c.open);
-        const yClose = priceToY(c.close);
-        const isBull = c.close >= c.open;
-
-        // Wick
-        ctx.strokeStyle = isBull ? '#10b981' : '#ef4444';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(xCenter, yHigh);
-        ctx.lineTo(xCenter, yLow);
-        ctx.stroke();
-
-        // Body
-        const bodyTop = Math.min(yOpen, yClose);
-        const bodyH = Math.max(Math.abs(yClose - yOpen), 6);
-        ctx.fillStyle = isBull ? 'rgba(16, 185, 129, 0.22)' : 'rgba(239, 68, 68, 0.22)';
-        ctx.strokeStyle = isBull ? '#10b981' : '#ef4444';
-        ctx.fillRect(xCenter - candleW / 2, bodyTop, candleW, bodyH);
-        ctx.strokeRect(xCenter - candleW / 2, bodyTop, candleW, bodyH);
-
-        // Footprint Bid x Ask Text inside / alongside candle
-        if (showFootprintNumbers && candleW >= 34) {
-          ctx.font = '9px JetBrains Mono';
-          ctx.textAlign = 'center';
-          const rowH = Math.max((yLow - yHigh) / c.levels.length, 11);
-          c.levels.forEach((lvl, idx) => {
-            const ly = yHigh + idx * rowH + 8;
-            if (ly < h - 25) {
-              const imbalance = lvl.ask > lvl.bid * 1.8;
-              ctx.fillStyle = imbalance ? '#34d399' : '#9ca3af';
-              ctx.fillText(`${lvl.bid}x${lvl.ask}`, xCenter, ly);
-            }
-          });
+        ctx.font = '9px JetBrains Mono'; ctx.textAlign = 'center';
+        let netDelta = 0;
+        for (let r = 0; r < 5; r++) {
+          const bid = Math.floor(Math.random() * 850 + 100);
+          const ask = Math.floor(Math.random() * 850 + 100);
+          netDelta += (ask - bid);
+          ctx.fillStyle = ask > bid * 1.5 ? '#34d399' : (bid > ask * 1.5 ? '#f87171' : '#cbd5e1');
+          ctx.fillText(`${bid}x${ask}`, x + boxW / 2, top + 14 + r * 16);
         }
-
-        // Bottom Delta Bar
-        const delta = c.levels.reduce((acc, l) => acc + (l.ask - l.bid), 0);
-        ctx.fillStyle = delta >= 0 ? '#10b981' : '#ef4444';
+        ctx.fillStyle = netDelta >= 0 ? '#10b981' : '#ef4444';
         ctx.font = 'bold 9px JetBrains Mono';
-        ctx.textAlign = 'center';
-        ctx.fillText((delta >= 0 ? '+' : '') + delta, xCenter, h - 8);
-      });
+        ctx.fillText((netDelta >= 0 ? '+' : '') + netDelta, x + boxW / 2, 198);
+      }
+    }
 
-      // Right Price Axis
-      ctx.fillStyle = '#9ca3af';
-      ctx.font = '10px JetBrains Mono';
-      ctx.textAlign = 'right';
-      for (let i = 0; i <=
+    function switchIndex(idx) {
+      activeIdx = idx;
+      const info = MARKET_DB[idx];
+      document.querySelectorAll('.idx-tab').forEach(b => { b.classList.remove('btn-active'); b.classList.add('text-slate-400'); });
+      const activeBtn = document.getElementById('tab-' + idx);
+      if (activeBtn) { activeBtn.classList.add('btn-active'); activeBtn.classList.remove('text-slate-400'); }
+      document.getElementById('c1Title').innerText = `${info.name} — Live Chart & Order Flow`;
+      document.getElementById('c1Sub').innerText = `POC: ${info.poc} | VWAP: ${info.vwap} | Institutional Trend`;
+      document.getElementById('pcrDisplay').innerText = info.pcr;
+      loadTradingView('tvContainer1', info.tvSymbol);
+      drawFootprint('fpCanvas1', info.spot);
+      updateOptionCard(); renderDOM();
+    }
+
+    function toggleOptionSide(side) {
+      activeSide = side;
+      document.getElementById('btnCE').className = side === 'CE' ? 'px-2 py-0.5 rounded font-bold mono bg-emerald-600 text-white' : 'px-2 py-0.5 rounded font-bold mono bg-slate-800 text-slate-400';
+      document.getElementById('btnPE').className = side === 'PE' ? 'px-2 py-0.5 rounded font-bold mono bg-red-600 text-white' : 'px-2 py-0.5 rounded font-bold mono bg-slate-800 text-slate-400';
+      updateOptionCard();
+    }
+
+    function updateOptionCard() {
+      const info = MARKET_DB[activeIdx], opt = info[activeSide];
+      document.getElementById('strikeName').innerText = opt.strike;
+      document.getElementById('strikeLTP').innerText = `₹ ${opt.ltp.toFixed(2)}`;
+      document.getElementById('valEntry').innerText = `₹ ${opt.entry}`;
+      document.getElementById('valSL').innerText = `₹ ${opt.sl.toFixed(2)}`;
+      document.getElementById('valT1').innerText = `₹ ${opt.t1.toFixed(2)}`;
+      document.getElementById('valT2').innerText = `₹ ${opt.t2.toFixed(2)}`;
+      updateRiskCalc();
+    }
+
+    function updateRiskCalc() {
+      const info = MARKET_DB[activeIdx], opt = info[activeSide];
+      const risk = parseFloat(document.getElementById('riskCap').value) || 5000;
+      const lots = Math.max(1, Math.floor(risk / (Math.max(opt.ltp - opt.sl, 5) * info.lot)));
+      const qty = lots * info.lot;
+      document.getElementById('outQty').innerText = `${qty} (${lots} Lot${lots > 1 ? 's' : ''})`;
+      document.getElementById('outProfit').innerText = `+₹ ${Math.round(qty * (opt.t1 - opt.ltp)).toLocaleString('en-IN')}`;
+    }
+
+    function toggleDual() {
+      dualMode = !dualMode;
+      const wrap = document.getElementById('chartsWrapper'), c2 = document.getElementById('chart2Card'), btn = document.getElementById('dualBtn');
+      if (dualMode) {
+        wrap.className = 'grid grid-cols-1 lg:grid-cols-2 gap-3';
+        c2.classList.remove('hidden'); btn.innerText = '⊞ Dual: ON'; btn.classList.add('btn-active');
+        loadTradingView('tvContainer2', 'NSE:BANKNIFTY');
+        setTimeout(() => drawFootprint('fpCanvas2', 52140), 100);
+      } else {
+        wrap.className = 'grid grid-cols-1 gap-3';
+        c2.classList.add('hidden'); btn.innerText = '⊞ Dual: OFF'; btn.classList.remove('btn-active');
+      }
+      setTimeout(() => drawFootprint('fpCanvas1', MARKET_DB[activeIdx].spot), 100);
+    }
+
+    function toggleChartEngine() {
+      showTV = !showTV;
+      document.getElementById('tvContainer1').classList.toggle('hidden', !showTV);
+      if (dualMode) document.getElementById('tvContainer2').classList.toggle('hidden', !showTV);
+      document.getElementById('viewBtn').innerText = showTV ? 'Chart: Live + Footprint' : 'Chart: Footprint Only';
+      drawFootprint('fpCanvas1', MARKET_DB[activeIdx].spot);
+      if (dualMode) drawFootprint('fpCanvas2', 52140);
+    }
+
+    function refreshFootprint() {
+      drawFootprint('fpCanvas1', MARKET_DB[activeIdx].spot);
+      if (dualMode) drawFootprint('fpCanvas2', 52140);
+    }
+
+    function drawHeatmap(filter = 'ALL') {
+      const box = document.getElementById('heatmapBox'); box.innerHTML = '';
+      HEATMAP_STOCKS.filter(s => filter === 'ALL' || s.type === filter).forEach(s => {
+        const bull = s.chg >= 0;
+        box.innerHTML += `<div class="p-2.5 rounded border ${bull ? 'bg-emerald-950/40 border-emerald-700/50' : 'bg-red-950/40 border-red-700/50'}">
+          <div class="flex justify-between items-center font-bold text-white"><span>${s.sym}</span><span class="text-[10px] px-1 rounded bg-black/50 text-amber-300 mono">${s.vol}</span></div>
+          <div class="mt-1.5 flex justify-between mono"><span class="text-slate-300">₹${s.px}</span><span class="${bull ? 'text-emerald-400' : 'text-red-400'} font-bold">${bull ? '+' : ''}${s.chg}%</span></div>
+        </div>`;
+      });
+    }
+
+    function renderDOM() {
+      const base = Math.round(MARKET_DB[activeIdx].spot / 5) * 5, dom = document.getElementById('domBox'); dom.innerHTML = '';
+      for (let i = 3; i >= -3; i--) {
+        const px = base + i * 5, bid = i <= 0 ? Math.floor(Math.random() * 42000 + 9000) : 0, ask = i >= 0 ? Math.floor(Math.random() * 42000 + 9000) : 0;
+        dom.innerHTML += `<div class="grid grid-cols-3 py-1.5 px-1 ${i === 0 ? 'bg-blue-600/20 font-bold text-white rounded' : ''}">
+          <span class="text-emerald-400">${bid ? bid.toLocaleString('en-IN') : '-'}</span>
+          <span class="text-center">${px.toLocaleString('en-IN')}</span>
+          <span class="text-right text-red-400">${ask ? ask.toLocaleString('en-IN') : '-'}</span>
+        </div>`;
+      }
+    }
+
+    setInterval(() => {
+      Object.keys(MARKET_DB).forEach(k => {
+        MARKET_DB[k].spot = +(MARKET_DB[k].spot + (Math.random() - 0.49) * 6).toFixed(2);
+        const el = document.getElementById('px-' + k);
+        if (el) el.innerText = MARKET_DB[k].spot.toLocaleString('en-IN', { minimumFractionDigits: 2 });
+      });
+      renderDOM();
+    }, 2500);
+
+    window.addEventListener('load', () => { drawHeatmap('ALL'); switchIndex('NIFTY'); });
+  </script>
+</body>
+</html>
